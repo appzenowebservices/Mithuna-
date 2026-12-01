@@ -36,7 +36,11 @@ jobs:
             echo "npm ci attempt ${attempt} failed; retrying"
           done
           first_error=$(grep -m1 -E 'npm (error|ERR!)' "$RUNNER_TEMP/npm-ci.log" || true)
-          echo "::error title=npm ci failed::${first_error:-see job log}"
+          detail=$(grep -E 'npm (error|ERR!)|Install script|command failed|path ' "$RUNNER_TEMP/npm-ci.log" | tail -n 12 || true)
+          detail=${detail//'%'/'%25'}
+          detail=${detail//$'\r'/''}
+          detail=${detail//$'\n'/'%0A'}
+          echo "::error title=npm ci failed::${detail:-$first_error}"
           exit 1
 
       - name: Lint
