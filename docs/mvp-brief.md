@@ -246,3 +246,33 @@ Not estimated: voice, AR, mobile-specific work, multi-company admin. They are ou
   control plane restarted mid-run (`PAPERCLIP_API_KEY` became empty), so the issue thread
   could not be updated from that run. Any later run can publish this file verbatim.
 
+---
+
+## Appendix A — Week-1 test kit (ready to run, no build)
+
+**Interview script (5 operators, 10 minutes each).** Ask, in this order, and write down verbatim answers:
+
+1. "Walk me through the last time you checked on your agents. What did you open, and why?"
+2. "How many times a day do you look? What usually makes you look?"
+3. "Tell me about the last time an agent sat stuck and you found out late. How did you find out?"
+4. "If a link showed you *moving / waiting on me / stalled* in one line, would you open it more or less than the board? Why?"
+5. "What would have to be true for you to send that link to a client or teammate?"
+
+**Instrumentation events (first party, no vendor).**
+
+| Event | Fields | Question it answers |
+| --- | --- | --- |
+| `window_open` | `tokenId`, `companyId`, `referrerClass`, `viewport` | Who shows up, from where |
+| `pulse_view` | `tokenId`, `moving`, `waiting`, `stalled`, `visibleMs` | Does the pulse answer the question |
+| `agent_card_open` | `tokenId`, `agentId`, `issueId`, `status` | Which agents people inspect |
+| `open_in_board` | `tokenId`, `issueId` | Does the window drive real follow-up |
+| `window_error` | `tokenId`, `code`, `lastGoodAgeMs` | Reliability of the read path |
+
+**Definitions that must be fixed before build (otherwise the pulse lies).**
+
+- **Activity**: an `issue.updatedAt` change, a run start/finish, or an activity-feed event for the company.
+- **Moving**: an agent with a non-terminal issue and activity within the last 30 minutes.
+- **Waiting on you**: any issue `in_review` or `blocked` with an agent assignee.
+- **Stalled**: non-terminal issue with no activity for 30+ minutes. Threshold is configurable per company; 30 minutes is the default, not a truth claim.
+
+
