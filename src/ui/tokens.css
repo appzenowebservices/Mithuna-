@@ -1,0 +1,157 @@
+/* ============================================================
+   MITHUNA · brand tokens — single source of truth
+   Bright pastel palette on a warm cream canvas. Lively, never
+   neon; opaque surfaces, no colour gradients.
+   Every page imports this file; components consume the semantic
+   tokens or the legacy aliases (kept so existing styles keep
+   resolving). Shared motion keyframes live here too.
+   ============================================================ */
+
+:root {
+  /* ---- brand (pastel) ---- */
+  --brand-primary: #ffb39b;   /* peach        */
+  --brand-secondary: #e9dcf7; /* lilac tint   */
+  --brand-accent: #c74b74;    /* raspberry    */
+  --brand-support: #3f7fb5;   /* calm sky     */
+  --brand-lilac: #8b6bbf;     /* soft violet  */
+
+  /* ---- neutrals (opaque surfaces, warm pastel canvas) ---- */
+  --bg: #fdf7f2;
+  --surface: #ffffff;
+  --surface-2: #f8eef6;
+  --surface-3: #f0e6f9;
+  --surface-deep: #f6ebe6;
+  --border: #ecdbe4;
+  --border-strong: #d9c3d2;
+
+  /* ---- text ---- */
+  --text: #352a40;
+  --text-muted: #6d6079;
+  --text-dim: #7f738c;
+
+  /* ---- status (rich pastels, readable on cream) ---- */
+  --success: #2f8f63; /* emerald */
+  --warning: #a97610; /* amber   */
+  --danger: #c94f5b;  /* coral   */
+  --info: #3f7fb5;    /* blue    */
+
+  /* ---- legacy aliases (existing components reference these) ---- */
+  --primary: var(--text);
+  --secondary: #fff8f2;
+  --accent: var(--brand-accent);
+  --accent-2: var(--brand-support);
+  --accent-3: var(--brand-lilac);
+  --background: var(--bg);
+
+  --chrome-top: var(--surface-2);
+  --chrome-mid: var(--surface);
+  --chrome-bot: var(--surface-2);
+  --chrome-rim: #e7d4de;
+
+  --card: var(--surface);
+  --card-solid: var(--surface-2);
+  --card-deep: var(--surface-deep);
+  --border-cool: var(--border);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-muted);
+  --foreground: var(--text);
+
+  --primary-glow-top: var(--brand-primary);
+  --primary-glow-bot: var(--brand-primary);
+  --accent-glow-top: var(--brand-accent);
+  /* solid on purpose: the old gradient token now resolves to flat rose */
+  --accent-gradient: var(--brand-accent);
+
+  --accent-green: var(--success);
+  --accent-yellow: var(--warning);
+  --accent-sky: var(--info);
+  --status-err: var(--danger);
+
+  --accent-cyan: var(--info);
+  --accent-magenta: var(--brand-accent);
+  --hud-text: var(--text);
+  --hud-dim: var(--text-muted);
+
+  /* ---- type ---- */
+  --font-display: "Shantell Sans", "Comic Sans MS", "Trebuchet MS", cursive;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+  --font-body: "Nunito", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Space Mono", ui-monospace, "Cascadia Code", "SFMono-Regular", monospace;
+
+  /* ---- soft 3D elevation (no heavy black drop shadows) ---- */
+  --shadow-xs: 0 1px 2px rgba(53, 42, 64, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-sm: 0 3px 10px rgba(53, 42, 64, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --shadow-md: 0 8px 22px rgba(53, 42, 64, 0.1), 0 2px 5px rgba(53, 42, 64, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-lg: 0 18px 40px rgba(53, 42, 64, 0.12), 0 4px 12px rgba(53, 42, 64, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-float: 0 24px 60px rgba(53, 42, 64, 0.14), 0 6px 18px rgba(53, 42, 64, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* ---- motion ---- */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 600ms;
+}
+
+/* ---- shared motion (solid colours only; no gradient tricks) ---- */
+
+@keyframes mithuna-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mithuna-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+@keyframes mithuna-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-3px) rotate(1deg); }
+}
+
+@keyframes mithuna-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0.55; transform: scale(0.82); }
+}
+
+@keyframes mithuna-breathe {
+  0%, 100% {
+    box-shadow: 0 8px 24px rgba(53, 42, 64, 0.12), 0 0 0 0 rgba(199, 75, 116, 0);
+  }
+  50% {
+    box-shadow: 0 8px 24px rgba(53, 42, 64, 0.12), 0 0 0 5px rgba(199, 75, 116, 0.18);
+  }
+}
+
+@keyframes mithuna-glow {
+  0%, 100% { box-shadow: 0 8px 24px rgba(53, 42, 64, 0.12); }
+  50%      { box-shadow: 0 10px 26px rgba(199, 75, 116, 0.18); }
+}
+
+@keyframes mithuna-fade {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.72; }
+}
+
+@keyframes mithuna-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mithuna-drift {
+  to { background-position: 48px 48px, 48px 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
