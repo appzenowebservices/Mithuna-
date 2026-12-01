@@ -88,7 +88,7 @@ temp/
 *.blend9
 *.blend~
 
-# Generated voice runtime assets (vendored from node_modules by scripts/copy-voice-assets.mjs)
+# Generated voice runtime assets (vendored from node_modules by scripts/copy-runtime-assets.mjs)
 public/vad/
 
 # Local Paperclip backend data dumps (regenerated at runtime, not source)

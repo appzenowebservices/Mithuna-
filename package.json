@@ -4,22 +4,30 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-voice-assets.mjs",
+    "predev": "node scripts/copy-runtime-assets.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/copy-voice-assets.mjs",
+    "prebuild": "node scripts/copy-runtime-assets.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test",
+    "check": "node --test && npm run build",
+    "check:secrets": "node scripts/check-secrets.mjs"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.17.0",
     "@react-three/rapier": "^1.4.0",
+    "@remotion/player": "^4.0.533",
     "@ricky0123/vad-web": "^0.0.29",
     "kokoro-js": "^1.2.1",
     "onnxruntime-web": "^1.22.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "remotion": "^4.0.533",
     "three": "^0.169.0"
   },
   "devDependencies": {

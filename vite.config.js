@@ -46,6 +46,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
   const paperclipPort = parseInt(env.PAPERCLIP_PORT || "3100", 10);
   const hermesPort = parseInt(env.HERMES_PORT || "8765", 10);
+  const paperclipOrigin = `http://localhost:${paperclipPort}`;
 
   return {
     plugins: [react(), vadStaticPlugin()],
@@ -62,6 +63,11 @@ export default defineConfig(({ mode }) => {
       outDir: "dist",
       emptyOutDir: true,
     },
+    // The landing route lazy-loads Remotion; pre-bundle it so a first visit
+    // doesn't trigger a mid-session dependency re-optimize.
+    optimizeDeps: {
+      include: ["remotion", "@remotion/player"],
+    },
     server: {
       port: 3000,
       proxy: {
@@ -69,6 +75,29 @@ export default defineConfig(({ mode }) => {
           target: `http://localhost:${paperclipPort}`,
           changeOrigin: true,
           ws: true,
+          headers: { Origin: paperclipOrigin },
+          // Paperclip's Better Auth checks the Origin header. From Mithuna the
+          // browser origin is localhost:3000, which the panel does not trust;
+          // rewrite it to the upstream origin so sign-in and websockets are
+          // accepted. Cookies are still issued to Mithuna's own origin.
+          configure: (proxy) => {
+            proxy.on("proxyReq", (proxyReq) => {
+              proxyReq.setHeader("origin", paperclipOrigin);
+            });
+            proxy.on("proxyReqWs", (proxyReq) => {
+              proxyReq.setHeader("origin", paperclipOrigin);
+            });
+            proxy.on("proxyRes", (proxyRes) => {
+              const cookies = proxyRes.headers["set-cookie"];
+              if (!cookies) return;
+              proxyRes.headers["set-cookie"] = cookies.map((cookie) =>
+                cookie
+                  .replace(/;\s*Domain=[^;]+/gi, "")
+                  .replace(/;\s*Secure/gi, "")
+                  .replace(/;\s*SameSite=None/gi, "; SameSite=Lax")
+              );
+            });
+          },
         },
         "/hermes": {
           target: `http://localhost:${hermesPort}`,

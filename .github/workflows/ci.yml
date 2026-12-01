@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: secrets + tests + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 20 matches the production Docker builder image (node:20-alpine).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Commit-time secret guardrail: fails on a committed credential or .env.
+      - name: Secret scan
+        run: npm run check:secrets
+
+      # Fast gate: unit tests for the live-state store (node:test, no deps).
+      # A broken import or assertion exits non-zero and fails the job.
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

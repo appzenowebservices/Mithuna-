@@ -1,1 +1,1 @@
-opencode -s ses_f61350fb3ffeBNQxUL61YN7k3k
+opencode -s ses_f61350fb3ffeBNQxUL61YN7k3k --auto
