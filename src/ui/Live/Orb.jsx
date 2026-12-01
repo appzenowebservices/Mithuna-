@@ -9,12 +9,12 @@ import { useEffect, useRef } from "react";
 import { getLiveSession } from "../../services/live/liveSession";
 
 const PHASE_COLOR = {
-  off: "#ffe9a8",
-  connecting: "#f2b05a",
-  ready: "#ffe9a8",
-  listening: "#facc15",
-  thinking: "#60a5fa",
-  speaking: "#4ade80",
+  off: "#ffd9c9",
+  connecting: "#ffe28a",
+  ready: "#ffd9c9",
+  listening: "#ffe28a",
+  thinking: "#8fd0ff",
+  speaking: "#8fe8c1",
 };
 
 export function Orb({ size = 200, phase = "ready", color }) {

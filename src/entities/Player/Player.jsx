@@ -1,6 +1,6 @@
 // src/entities/Player/Player.jsx
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { RigidBody, CapsuleCollider, useRapier } from "@react-three/rapier";
 import * as THREE from "three";
@@ -9,9 +9,16 @@ import { updatePlayer } from "./PlayerController";
 import { playerState } from "./playerState";
 import { PLAYER_CONFIG } from "./PlayerConfig";
 import { PlayerModel } from "./PlayerModel";
+import { PlayerSprite } from "./PlayerSprite";
 
 const FORWARD_OFFSET = 0;
 const DEFAULT_SPAWN = [0, 3, 2];
+
+// The player is the 2D Nischal sprite by default; append ?model=glb to the URL
+// to use the original rigged GLB character instead.
+const USE_GLB =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("model") === "glb";
 
 export function Player({ spawn = DEFAULT_SPAWN }) {
   const bodyRef = useRef();
@@ -27,6 +34,15 @@ export function Player({ spawn = DEFAULT_SPAWN }) {
   }, []);
 
   // TPV-empty is captured in PlayerModel onRef below
+
+  const handleModelRef = useCallback((group) => {
+    modelRef.current = group;
+    if (!group) return;
+    const tpv = group.getObjectByName("TPV-empty");
+    const fpv = group.getObjectByName("FPV-empty");
+    if (tpv) playerState.tpvEmpty = tpv;
+    if (fpv) playerState.fpvEmpty = fpv;
+  }, []);
 
   useFrame((_, delta) => {
     if (!bodyRef.current || !modelRef.current) return;
@@ -84,17 +100,11 @@ export function Player({ spawn = DEFAULT_SPAWN }) {
         ]}
       />
 
-      <PlayerModel
-        onRef={(group) => {
-          modelRef.current = group;
-          if (group) {
-            const tpv = group.getObjectByName("TPV-empty");
-            const fpv = group.getObjectByName("FPV-empty");
-            if (tpv) playerState.tpvEmpty = tpv;
-            if (fpv) playerState.fpvEmpty = fpv;
-          }
-        }}
-      />
+      {USE_GLB ? (
+        <PlayerModel onRef={handleModelRef} />
+      ) : (
+        <PlayerSprite onRef={handleModelRef} />
+      )}
     </RigidBody>
   );
 }

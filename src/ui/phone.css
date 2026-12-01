@@ -12,11 +12,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(1200px 600px at 50% -10%, rgba(242, 176, 90, 0.14), transparent 60%),
-    radial-gradient(900px 500px at 50% 115%, rgba(255, 233, 168, 0.1), transparent 60%),
-    linear-gradient(180deg, var(--background) 0%, var(--chrome-mid) 55%, var(--background) 100%);
-  font-family: ui-monospace, "Cascadia Code", "Segoe UI", monospace;
+  background: var(--bg);
+  font-family: var(--font-mono);
 }
 
 /* ---------------- Phone ---------------- */
@@ -28,13 +25,12 @@
   max-height: 94vh;
   padding: 10px;
   border-radius: 46px;
-  background: linear-gradient(160deg, var(--chrome-top) 0%, var(--chrome-mid) 45%, var(--chrome-bot) 100%);
-  border: 1px solid rgba(255, 233, 168, 0.25);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
   box-shadow:
     0 0 0 2px var(--chrome-rim),
-    0 0 0 3px rgba(255, 233, 168, 0.12),
-    0 30px 80px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 233, 168, 0.08);
+    0 0 0 3px var(--border),
+    var(--shadow-float);
 }
 
 .phone-notch {
@@ -67,7 +63,7 @@
   width: 120px;
   height: 5px;
   border-radius: 3px;
-  background: rgba(255, 233, 168, 0.3);
+  background: var(--text-dim);
   z-index: 5;
 }
 
@@ -119,6 +115,28 @@
   transform: translateX(-50%);
   z-index: 20;
   max-width: 92%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.phone-signout {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 9px;
+  cursor: pointer;
+}
+
+.phone-signout:hover {
+  color: var(--accent);
+  border-color: var(--border-strong);
 }
 
 .phone-company .cs-label {
@@ -139,8 +157,8 @@
   width: 108px;
   height: 108px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 233, 168, 0.14), rgba(255, 233, 168, 0.04) 60%);
-  border: 1px solid rgba(255, 233, 168, 0.4);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   z-index: 12;
   touch-action: none;
   user-select: none;
@@ -152,7 +170,7 @@
   position: absolute;
   inset: 14px;
   border-radius: 50%;
-  border: 1px dashed rgba(255, 233, 168, 0.3);
+  border: 1px dashed var(--border);
 }
 
 .joy-knob {
@@ -162,8 +180,8 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--primary-glow-top), var(--primary) 55%, var(--primary-glow-bot));
-  box-shadow: 0 0 18px rgba(255, 233, 168, 0.5);
+  background: var(--brand-primary);
+  box-shadow: var(--shadow-sm);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -185,13 +203,13 @@
   border: none;
   cursor: pointer;
   font-family: inherit;
-  color: var(--secondary);
+  color: var(--text);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 1.5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--primary-glow-top), var(--primary));
-  box-shadow: 0 6px 18px rgba(255, 233, 168, 0.35);
+  background: var(--brand-primary);
+  box-shadow: var(--shadow-xs);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -209,8 +227,8 @@
 .act-jump {
   width: 68px;
   height: 68px;
-  background: radial-gradient(circle at 35% 30%, var(--accent-glow-top), var(--accent));
-  box-shadow: 0 6px 18px rgba(242, 176, 90, 0.4);
+  background: var(--accent);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ---------------- Mobile fullscreen fallback ---------------- */

@@ -10,9 +10,11 @@ import { chatStore, useChatStore } from "./chatStore";
 import { speakText } from "../../services/tts/speech";
 import { useLiveStore } from "../../services/live/liveStore";
 import { sendHermesChat, resetHermesSession } from "../../networking/api/hermesClient";
+import { usePaperclipStore } from "../../networking/sync/paperclipStore";
 
 export function ChatPanel() {
   const { activeAgentId, activeAgentName, conversations } = useChatStore((s) => s);
+  const company = usePaperclipStore((s) => s.company);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const listRef = useRef(null);
@@ -38,6 +40,7 @@ export function ChatPanel() {
     try {
       const reply = await sendHermesChat(activeAgentId, text, {
         onDelta: (full) => chatStore.streamTextDelta(activeAgentId, full),
+        companyId: company?.id,
       });
       if (!reply) chatStore.streamTextDelta(activeAgentId, "(no reply)");
       speakText(activeAgentId, reply || "(no reply)", activeAgentName);

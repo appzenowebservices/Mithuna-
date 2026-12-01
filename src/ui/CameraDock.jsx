@@ -10,6 +10,10 @@ export function CameraDock() {
   const monitors = useCameraStore((s) => s.monitors);
   const activeId = useCameraStore((s) => s.activeMonitorId);
 
+  // No Blender monitors exported: the dock would only show an empty "NO FEED"
+  // card, so keep it out of the viewport entirely.
+  if (monitors.length === 0) return null;
+
   return (
     <div className="cam-dock">
       {/* Monitors from Blender CAM_* */}

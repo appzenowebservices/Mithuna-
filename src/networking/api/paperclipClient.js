@@ -8,10 +8,28 @@ class PaperclipHttpError extends Error {
   }
 }
 
+// A hung backend (the panel's /api/health has been seen to stall) must not
+// leave a request pending forever — the store's connect() would never resolve
+// and the retry loop would never run.
+function timeoutSignal(ms) {
+  try {
+    return typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+      ? AbortSignal.timeout(ms)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function request(path, options = {}) {
   const url = `${PAPERCLIP_API_BASE}${path}`;
   const res = await fetch(url, {
-    headers: { "Content-Type": "application/json", ...(options.headers ?? {}) },
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers ?? {}),
+    },
+    signal: timeoutSignal(10000),
     ...options,
   });
   if (!res.ok) {
@@ -59,6 +77,23 @@ export class PaperclipClient {
     return request(`/companies/${companyId}/agents`, {
       method: "POST",
       body: JSON.stringify(data),
+    });
+  }
+
+  // ── buddhi / Hindsight memory (read-only) ──────────────
+  getAgentMemory(agentId) {
+    return request(`/agents/${agentId}/memory/hindsight`);
+  }
+
+  searchAgentMemory(agentId, query, k = 5) {
+    const params = new URLSearchParams({ q: query, k: String(k) });
+    return request(`/agents/${agentId}/memory/hindsight/search?${params.toString()}`);
+  }
+
+  reflectAgentMemory(agentId, query) {
+    return request(`/agents/${agentId}/memory/hindsight/reflect`, {
+      method: "POST",
+      body: JSON.stringify({ query }),
     });
   }
 

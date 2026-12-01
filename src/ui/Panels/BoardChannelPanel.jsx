@@ -12,10 +12,10 @@ import { useBoardChannelStore, boardChannelStore } from "../../networking/sync/b
 import { usePaperclipStore } from "../../networking/sync/paperclipStore";
 
 const APPROVAL_META = {
-  hire_agent: { label: "HIRE", color: "#3b82f6" },
-  approve_ceo_strategy: { label: "STRATEGY", color: "#a855f7" },
-  budget_override_required: { label: "BUDGET", color: "#f59e0b" },
-  request_board_approval: { label: "REVIEW", color: "#22c55e" },
+  hire_agent: { label: "HIRE", color: "#3f7fb5" },
+  approve_ceo_strategy: { label: "STRATEGY", color: "#8b6bbf" },
+  budget_override_required: { label: "BUDGET", color: "#a97610" },
+  request_board_approval: { label: "REVIEW", color: "#2f8f63" },
 };
 
 const INTERACTION_LABEL = {
@@ -29,7 +29,7 @@ function requesterName(approval) {
 
 function ApprovalCard({ approval }) {
   const [busy, setBusy] = useState(false);
-  const meta = APPROVAL_META[approval.type] ?? { label: approval.type, color: "#64748b" };
+  const meta = APPROVAL_META[approval.type] ?? { label: approval.type, color: "#9d92ac" };
 
   const decide = async (decision) => {
     setBusy(true);

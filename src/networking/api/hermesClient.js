@@ -52,7 +52,7 @@ async function* sseFrames(body) {
  * Send a chat message to an agent's hermes runtime.
  * Streams reply deltas via onDelta(text-so-far); resolves to the full reply.
  */
-export async function sendHermesChat(agentId, message, { onDelta } = {}) {
+export async function sendHermesChat(agentId, message, { onDelta, companyId } = {}) {
   const res = await fetch(`${HERMES_API_BASE}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -60,6 +60,10 @@ export async function sendHermesChat(agentId, message, { onDelta } = {}) {
       message,
       session_id: sessionIdFor(agentId),
       max_turns: 20,
+      // buddhi/Hindsight scopes a bank per (company, agent); these ids make
+      // panel chat land in the same bank as heartbeat runs.
+      agentId,
+      ...(companyId ? { companyId } : {}),
     }),
   });
 

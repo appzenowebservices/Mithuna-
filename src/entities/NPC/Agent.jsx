@@ -1,18 +1,15 @@
 // src/entities/NPC/Agent.jsx
 //
-// An NPC agent rendered from Mithuna's own player.glb (cloned per agent),
-// driven by the deterministic CharacterStateMachine + Animation/Expression
-// drivers. Capabilities are probed from the model and degrade gracefully.
+// An AI agent rendered as Hari, the layered avatar, driven by the deterministic
+// CharacterStateMachine for movement + the speech runtime for blink/viseme
+// animation. The old Skeleton/GLB path is intentionally gone: every agent in
+// the simulation is now a Hari billboard.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, useGLTF, useAnimations } from "@react-three/drei";
-import { SkeletonUtils } from "three-stdlib";
+import { Html } from "@react-three/drei";
 
 import { getAgentRuntime, updateAgent, applyIntent, enterChatFocus, exitChatFocus } from "./AgentController";
-import { AnimationDriver } from "../../simulation/character/AnimationDriver";
-import { ExpressionDriver } from "../../simulation/character/ExpressionDriver";
-import { inspectCharacter } from "../../simulation/character/capabilities";
 import { usePaperclipStore } from "../../networking/sync/paperclipStore";
 import { paperclipClient } from "../../networking/api/paperclipClient";
 import { playerState } from "../Player/playerState";
@@ -22,17 +19,16 @@ import { uiActionStore } from "../../ui/Panels/uiActionStore";
 import { useLiveStore } from "../../services/live/liveStore";
 import { startLiveCall } from "../../services/live/liveSession";
 import { getTeamIdleSpot } from "../../world/layout/poiLayout";
-
-const MODEL_PATH = "/models/character/player.glb";
+import { HariAgent } from "./HariAgent";
 
 const STATUS_COLOR = {
-  idle: "#22c55e",
-  paused: "#f59e0b",
-  error: "#ef4444",
-  terminated: "#6b7280",
-  pending_approval: "#3b82f6",
-  active: "#22c55e",
-  running: "#3b82f6",
+  idle: "#8fe8c1",
+  paused: "#ffe28a",
+  error: "#ff9f9f",
+  terminated: "#9d92ac",
+  pending_approval: "#8fd0ff",
+  active: "#8fe8c1",
+  running: "#8fd0ff",
 };
 
 function spawnPosition(node) {
@@ -60,16 +56,8 @@ export function Agent({ node }) {
   const runtimeRef = useRef(getAgentRuntime(node.id));
   const [micOpen, setMicOpen] = useState(false);
   const [waking, setWaking] = useState(false);
-  const prevPresenceActive = useRef(false);
-
-  const { scene, animations } = useGLTF(MODEL_PATH);
-  const clonedScene = useMemo(() => SkeletonUtils.clone(scene), [scene]);
-  const { actions, mixer } = useAnimations(animations, group);
-
-  const capabilities = useMemo(
-    () => inspectCharacter({ scene, animations }),
-    [scene, animations]
-  );
+  const [talking, setTalking] = useState(false);
+  const talkingRef = useRef(false);
 
   const status = node.status || "idle";
   const statusColor = STATUS_COLOR[status] || STATUS_COLOR.idle;
@@ -84,7 +72,7 @@ export function Agent({ node }) {
   const livePhase = useLiveStore((s) => (s.active && s.agentId === node.id ? s.phase : null));
   const inCall = livePhase !== null;
   const isOffline = presence === "offline";
-  const effectiveColor = isOffline ? "#64748b" : statusColor;
+  const effectiveColor = isOffline ? "#9d92ac" : statusColor;
 
   const speechContext = useMemo(() => {
     const assigned = (issues ?? []).filter((i) => i.assigneeAgentId === node.id);
@@ -101,6 +89,13 @@ export function Agent({ node }) {
   }, [issues, node.id, node.name, node.description]);
 
   useEffect(() => {
+    const rt = runtimeRef.current;
+    rt.driver = null;
+    rt.animDriver = null;
+    rt.expressionDriver = null;
+  }, []);
+
+  useEffect(() => {
     applyIntent(runtimeRef.current, intentKind, node.index, {
       teamIndex: node.teamIndex ?? null,
       teamName: node.teamName ?? null,
@@ -108,20 +103,7 @@ export function Agent({ node }) {
   }, [intentKind, node.index, node.id, node.teamIndex, node.teamName]);
 
   useFrame((_, delta) => {
-    if (!actions || !mixer) return;
-
     const rt = runtimeRef.current;
-    if (!rt.animDriver) {
-      rt.animDriver = new AnimationDriver(actions, mixer);
-      rt.expressionDriver = new ExpressionDriver(capabilities);
-      rt.driver = {
-        setAnimation: (name, loop) => rt.animDriver.play(name, loop),
-        setUpperAnimation: (name, loop) => rt.animDriver.playUpper(name, loop),
-        clearUpper: () => rt.animDriver.clearUpper(),
-        setExpression: (name) => rt.expressionDriver?.setExpression(name),
-        getAnimationDuration: (name) => rt.animDriver.getDuration(name),
-      };
-    }
 
     // Chat focus: freeze the agent's autonomous flow (no walking/speaking)
     // while the user is talking to it, and point it at the player.
@@ -144,23 +126,7 @@ export function Agent({ node }) {
       stopForAgent(node.id);
     }
 
-    // Presence reflex: when an agent flips to active/online, play a short happy
-    // reaction (one-shot, auto-returns to idle) so arrivals feel alive.
-    const presenceActive = !!presence && presence !== "offline";
-    if (
-      presenceActive &&
-      !prevPresenceActive.current &&
-      !inCall &&
-      !isChatting
-    ) {
-      const st = rt.fsm.getState();
-      const seated =
-        rt.arrivalState === "sit_work" || rt.arrivalState === "sit_idle";
-      if (st !== "walk" && st !== "happy" && !seated) {
-        rt.fsm.transition("happy", rt.driver);
-      }
-    }
-    prevPresenceActive.current = presenceActive;
+    // Presence: dimmed/offline agents are handled by the tag and status ring.
 
     // Visual reflex (SceneManager port): show speaking while running at a desk,
     // listening while waiting in the boardroom. Deterministic, fire-and-forget.
@@ -177,6 +143,10 @@ export function Agent({ node }) {
       rt.listenRequested = isChatting
         ? false
         : rt.kind === "WAIT_BOARDROOM" || rt.kind === "GO_TO_BOARDROOM";
+    }
+    if (talkingRef.current !== rt.speakRequested) {
+      talkingRef.current = rt.speakRequested;
+      setTalking(rt.speakRequested);
     }
 
     // Voice: speak on entering a talk state, then periodically while the agent
@@ -205,22 +175,20 @@ export function Agent({ node }) {
       : null;
 
     updateAgent(group.current, node.id, delta, rt.driver, faceTarget);
-    rt.expressionDriver?.update(delta);
-    rt.animDriver.update(delta);
   });
 
   return (
     <group ref={group} position={initial}>
-      <primitive object={clonedScene} />
+      <HariAgent talking={talking} />
 
       {/* Status ring */}
       <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.38, 0.48, 24]} />
+        <ringGeometry args={[0.42, 0.54, 28]} />
         <meshBasicMaterial color={effectiveColor} />
       </mesh>
 
       <Html
-        position={[0, 2.75, 0]}
+        position={[0, 1.95, 0]}
         center
         distanceFactor={12}
         style={{ pointerEvents: "auto" }}
@@ -334,7 +302,7 @@ export function Agent({ node }) {
 
       {/* Live work bubble: current run phase/message straight from the WS */}
       {runProgress && !inCall && (
-        <Html position={[0, 3.4, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
+        <Html position={[0, 2.45, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
           <div
             className="agent-bubble"
             title={runProgress.message ?? ""}

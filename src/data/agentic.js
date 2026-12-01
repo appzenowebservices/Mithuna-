@@ -9,7 +9,7 @@ export const DEFAULT_MODELS = {
   video: "veo-3.1",
 };
 
-export const DEFAULT_COLOR = "#7c3aed";
+export const DEFAULT_COLOR = "#c9b8ff";
 
 function resolveVisualConfig(agent) {
   const adapterConfig = agent.adapterConfig ?? {};

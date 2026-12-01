@@ -6,6 +6,7 @@ export function CompanySwitcher() {
   const company = usePaperclipStore((s) => s.company);
   const setActiveCompany = usePaperclipStore((s) => s.setActiveCompany);
   const fetchCompanies = usePaperclipStore((s) => s.fetchCompanies);
+  const connect = usePaperclipStore((s) => s.connect);
 
   return (
     <div className="company-switcher">
@@ -19,7 +20,9 @@ export function CompanySwitcher() {
           if (id) setActiveCompany(id);
         }}
       >
-        {companies.length === 0 && <option value="">— none —</option>}
+        {companies.length === 0 && (
+          <option value="">{connected ? "— none —" : "— control panel offline —"}</option>
+        )}
         {companies.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}
@@ -28,9 +31,11 @@ export function CompanySwitcher() {
       </select>
       <button
         className="cs-refresh"
-        title="Refresh companies"
-        disabled={!connected}
-        onClick={() => fetchCompanies()}
+        title={connected ? "Refresh companies" : "Retry connecting to the control panel"}
+        onClick={() => {
+          if (connected) fetchCompanies();
+          else connect("The Delegation");
+        }}
       >
         ⟳
       </button>
