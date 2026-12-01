@@ -24,6 +24,22 @@ test("findSecrets flags hard-coded secret assignments", () => {
   assert.equal(findSecrets(text)[0].kind, "hard-coded secret assignment");
 });
 
+test("findSecrets flags an NVIDIA NIM key", () => {
+  const text = "key: nvapi-" + "a1b2c3d4e5".repeat(3);
+  assert.equal(findSecrets(text)[0].kind, "NVIDIA NIM token");
+});
+
+test("findSecrets flags an unquoted dotenv-style credential", () => {
+  const text = "NVIDIA_NIM_API_KEY=" + "n".repeat(20);
+  assert.equal(findSecrets(text)[0].kind, "dotenv-style secret assignment");
+});
+
+test("findSecrets does not flag non-credential lookalikes or empty values", () => {
+  assert.deepEqual(findSecrets("tokenizer=huggingface/tokenizers"), []);
+  assert.deepEqual(findSecrets("VLM_API_KEY="), []);
+  assert.deepEqual(findSecrets("VLM_API_URL=https://api.example.com/vlm"), []);
+});
+
 test("findSecrets ignores prose and short values", () => {
   assert.deepEqual(findSecrets('password = "short"'), []);
   assert.deepEqual(findSecrets("// tokens are redacted by the logger"), []);

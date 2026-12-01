@@ -18,6 +18,13 @@ const PATTERNS = [
   { name: "GitHub token", re: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/ },
   { name: "AWS access key", re: /\bAKIA[0-9A-Z]{16}\b/ },
   { name: "Slack token", re: /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/ },
+  { name: "NVIDIA NIM token", re: /\bnvapi-[A-Za-z0-9_-]{20,}\b/ },
+  // Unquoted KEY=value lines (dotenv style, copy-pasted from a .env) where the
+  // name reads as a credential. Quoted values are covered by the pattern below.
+  {
+    name: "dotenv-style secret assignment",
+    re: /^\s*(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*(?:API_?KEY|_KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIALS?)(?:_[A-Za-z0-9]+)*\s*=\s*[^\s#"'`]{12,}\s*$/im,
+  },
   {
     name: "hard-coded secret assignment",
     re: /\b(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token)\b\s*[:=]\s*["'`][^"'`\s]{16,}["'`]/i,
