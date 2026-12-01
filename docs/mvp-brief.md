@@ -235,3 +235,14 @@ Not estimated: voice, AR, mobile-specific work, multi-company admin. They are ou
 - [x] Sequenced plan with estimates and dependencies.
 - [x] Unresolved product choices listed as decisions D0–D5.
 - [ ] CEO confirmation (pending).
+
+---
+
+## 12. Publication status
+
+- Committed on `main` (`914fa5d`) alongside [ADR 0001](adr/0001-mvp-company-window.md).
+- **Still pending:** publishing this as the MITA-3 `plan` document and opening the CEO
+  `request_confirmation` card. The originating run's API credential was revoked when the
+  control plane restarted mid-run (`PAPERCLIP_API_KEY` became empty), so the issue thread
+  could not be updated from that run. Any later run can publish this file verbatim.
+
