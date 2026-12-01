@@ -10,6 +10,11 @@
 > (decision 3 below is retracted), and the test harness was extended to cover the
 > store itself, not only its pure core (decision 2 updated). Stack, data source,
 > hosting, and rollback are unchanged.
+>
+> **Revision note (MITA-16).** [MITA-16](/MITA/issues/MITA-16) reconciled `main`
+> with the working tree and committed `.github/workflows/ci.yml`, which reverses
+> the MITA-14 retraction: CI is active again (decision 3 updated). The workflow
+> runs exactly the clean-clone gate `npm ci` -> `check:secrets` -> `test` -> `build`.
 
 ## Context
 
@@ -45,14 +50,22 @@ trustable and reproducible by someone who has never touched the repo.
   that drops an agent's presence fails the suite. Broad shallow coverage of the
   renderer would be noise.
 
-### 3. CI — deferred until after the release (retracted by MITA-14)
+### 3. CI - active on push to main and on pull requests (reversed by MITA-16)
 
-- ~~GitHub Actions on every change~~ — **retracted.** CI on every change is
-  outside the Phase One bar; revisit it after the ten-point smoke checklist
-  passes twice (see [MITA-14](/MITA/issues/MITA-14)). No GitHub Actions or CI
-  configuration is added in this pass.
-- The local gate remains `npm run check` (`node --test`) plus `npm run build`;
-  both run on the developer's machine until CI returns.
+- `.github/workflows/ci.yml` runs on `push` to `main` and on `pull_request`:
+  `npm ci` -> `npm run check:secrets` -> `npm test` -> `npm run build`, on the
+  Node 20 image that matches the production Docker builder.
+- ~~Deferred until after the release~~ - **reversed.** [MITA-16](/MITA/issues/MITA-16)
+  committed the workflow alongside the Phase One code it guards. One cheap job
+  buys the guarantee that a broken import, a failing store test, or a pasted
+  credential fails on the remote instead of surfacing during a release.
+- **Rationale:** `main` is now the reproducible-build source of truth (Phase One
+  promise 4), so CI runs exactly the commands a clean clone needs. Shipping the
+  code without the gate that verifies it was the weaker option.
+- **Caveat:** the workflow is dormant until `main` is pushed to a remote; that
+  push is release work tracked in [MITA-10](/MITA/issues/MITA-10).
+- The local gate is unchanged: `npm run check` (`node --test` plus `npm run build`)
+  and `npm run check:secrets`.
 
 ### 4. Data source — Paperclip REST + WebSocket, one-way
 
@@ -87,12 +100,26 @@ trustable and reproducible by someone who has never touched the repo.
   scope. This records the constraint explicitly so the release runbook
   (MITA-10) documents the exact revert steps instead of rediscovering them.
 
+### 7. Secrets - gitignored `.env`, tracked `.env.example`, commit-time scan
+
+- Only `.env.example` is tracked. `.env` and `.env.*` are gitignored
+  (`.gitignore:23`) and rejected by the scanner if they ever become tracked.
+- `npm run check:secrets` (also a CI step) scans tracked files for private keys,
+  GitHub/AWS/Slack tokens, NVIDIA NIM keys (`nvapi-`), quoted hard-coded secrets,
+  and unquoted `KEY=value` credential lines pasted from a `.env`.
+- **Rationale:** the class of mistake observed while reconciling `main`
+  ([MITA-16](/MITA/issues/MITA-16)) was a real key living in a local `.env` that
+  nothing in the client reads. Keeping the key out of git is the guarantee that
+  matters; the scan makes the guarantee enforceable instead of aspirational.
+- **Client rule:** anything `VITE_`-prefixed is public. Secrets belong to a
+  backend route, never the bundle.
+
 ## Alternatives considered
 
 | Option | Why not now |
 | --- | --- |
 | Vitest / Jest test runner | Unnecessary dependency; `node:test` already runs the pure store modules with zero setup. |
-| CI now (GitHub Actions or self-hosted) | Deferred by [MITA-14](/MITA/issues/MITA-14); out of the Phase One bar until the smoke checklist passes twice. |
+| CI now (GitHub Actions or self-hosted) | Deferred by [MITA-14](/MITA/issues/MITA-14), then reversed by [MITA-16](/MITA/issues/MITA-16): the gate is cheap and `main` is the reproducible-build source of truth. |
 | Versioned image registry for rollback | Scope; the deploy is a single VPS. Git-SHA redeploy is sufficient until a second environment exists. |
 | TypeScript migration | Not baseline hardening; the issue constrains to "keep the existing stack". |
 
@@ -103,7 +130,8 @@ trust the result locally; the live-state store has a guardrail against silent
 regression, including the presence-merge bug fixed in [MITA-14](/MITA/issues/MITA-14).
 
 **Negative / accepted:** rollback depends on git history rather than an image
-archive (see decision 6), and CI is deferred until after the release (decision 3).
-The test harness covers the store's deterministic core and its event-reduction
+archive (see decision 6), and CI is dormant until `main` is pushed to a remote
+(decision 3). The test harness covers the store's deterministic core and its
+event-reduction
 rules; the renderer and network clients are exercised by the build and manual
 smoke, not by unit tests.
