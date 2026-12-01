@@ -20,8 +20,7 @@ quick-start from this branch.
 
 | Area | File(s) | Notes |
 | --- | --- | --- |
-| CI | `.github/workflows/ci.yml` | lint → secret scan → tests → build on every push/PR; uploads `dist` |
-| Lint | `eslint.config.js` | ESLint 9 flat config; errors gate, legacy noise is warnings |
+| CI | `.github/workflows/ci.yml` | lint → secret scan → tests → build on every push/PR; uploads `dist` || Lint | `eslint.config.js` | ESLint 9 flat config; errors gate, legacy noise is warnings |
 | Format | `.prettierrc.json`, `.prettierignore` | `npm run format`; `format:check` is a follow-up ratchet |
 | Tests | `vitest.config.js`, `*.test.js` | 31 tests: intent resolver, logger/redaction, error handlers, secret scanner |
 | Logging | `src/shared/logging/logger.js` | one JSON record per line, credential-field redaction, child contexts |
@@ -51,6 +50,12 @@ installs global error handlers and wraps `<App />` in the error boundary.
 
 Workflow: `.github/workflows/ci.yml` on GitHub Actions. Status for the latest
 commit on this branch is recorded in the issue thread and the run link below.
+
+CI installs with `--ignore-scripts` because the app is browser-only and the
+native `onnxruntime-node`/`sharp` postinstall downloads are flaky on hosted
+runners; esbuild/rollup binaries come from platform optional packages. The first
+attempt at this baseline exposed exactly that failure, which is why the flag and
+a single retry are part of the workflow.
 
 - Run: https://github.com/appzenowebservices/Mithuna-/actions
 

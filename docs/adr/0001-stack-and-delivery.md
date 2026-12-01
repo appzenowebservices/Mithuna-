@@ -65,9 +65,17 @@ baseline commit. It becomes a gate in a separate mechanical commit.
 
 ### 4. CI: GitHub Actions
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+`.github/workflows/ci.yml` runs on every push and every pull request:
 `npm ci` → lint → secret scan → unit tests → production build, and uploads the
 `dist` artifact. Node version comes from `.nvmrc` (20, matching the Dockerfile).
+
+CI installs with `--ignore-scripts`. The app is browser-only: `onnxruntime-node`
+and `sharp` postinstall downloads are not part of the served artifact and were
+failing intermittently on GitHub-hosted runners. The binaries the build actually
+needs (esbuild, rollup) ship as platform-specific optional packages, so skipping
+lifecycle scripts does not change the output. Install is retried once to absorb
+registry hiccups; on failure the first npm error is surfaced as a check
+annotation.
 
 Alternatives rejected: self-hosted runner (nothing to gain at this scale);
 deploying from CI now (preview deployment needs CEO approval and credentials).

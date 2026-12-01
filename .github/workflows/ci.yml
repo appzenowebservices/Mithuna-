@@ -30,13 +30,16 @@ jobs:
         run: |
           set -o pipefail
           for attempt in 1 2; do
-            if npm ci --no-audit --no-fund 2>&1 | tee "$RUNNER_TEMP/npm-ci.log"; then
+            # Browser-only build: native postinstall downloads (onnxruntime-node,
+            # sharp) are flaky on CI and are not part of the served artifact.
+            # esbuild/rollup binaries ship as platform optional packages.
+            if npm ci --no-audit --no-fund --ignore-scripts 2>&1 | tee "$RUNNER_TEMP/npm-ci.log"; then
               exit 0
             fi
             echo "npm ci attempt ${attempt} failed; retrying"
           done
           first_error=$(grep -m1 -E 'npm (error|ERR!)' "$RUNNER_TEMP/npm-ci.log" || true)
-          detail=$(grep -E 'npm (error|ERR!)|Install script|command failed|path ' "$RUNNER_TEMP/npm-ci.log" | tail -n 12 || true)
+          detail=$(grep -E 'npm (error|ERR!)' "$RUNNER_TEMP/npm-ci.log" | head -n 10 || true)
           detail=${detail//'%'/'%25'}
           detail=${detail//$'\r'/''}
           detail=${detail//$'\n'/'%0A'}
