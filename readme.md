@@ -1,3 +1,49 @@
+# Mithuna Engine
+
+Mithuna is the **body and face** of the Mithuna agent company: a Vite + React +
+three.js client that renders control-plane state. It is display-only; business
+logic lives in the control plane and executor repositories (see `SYSTEM.md` in
+the parent workspace).
+
+## Quick start (new contributor)
+
+Prerequisites: Node.js 20+ (`.nvmrc`) and npm 10+.
+
+```sh
+git clone git@github.com:appzenowebservices/Mithuna-.git
+cd Mithuna
+npm ci
+npm test          # unit tests (Vitest); no backend required
+npm run lint      # ESLint
+npm run dev       # http://localhost:3000
+npm run build     # production bundle in dist/
+npm run preview   # serve the built bundle
+```
+
+No `.env` is required to install, test, lint, or build. For the full local stack
+(control plane on 3100, executor on 8765), copy `.env.example` to `.env` and see
+[Running locally](#running-locally).
+
+### Engineering baseline
+
+- CI: `.github/workflows/ci.yml` runs lint, secret scan, tests, and a production
+  build on every push and pull request. Keep it green; fix or revert, do not
+  skip.
+- Decisions: [`docs/adr/0001-stack-and-delivery.md`](docs/adr/0001-stack-and-delivery.md)
+- Deploy, preview, and rollback: [`docs/deployment.md`](docs/deployment.md)
+- Logging and error handling: `src/shared/logging/logger.js`,
+  `src/shared/errors/installErrorHandlers.js`, `src/ui/AppErrorBoundary.jsx`
+- Security: `.env` is gitignored; never commit secrets. Anything prefixed with
+  `VITE_` is public. `npm run check:secrets` scans tracked files.
+
+### One-command verification
+
+```sh
+npm run verify    # lint + tests + secret scan + production build
+```
+
+---
+
 # Simulation
 
 The simulation owns the world.
