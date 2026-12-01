@@ -1,0 +1,65 @@
+{
+  "id": "hari",
+  "displayName": "Hari",
+  "version": "0.2.0",
+  "canvas": { "width": 2560, "height": 1440 },
+  "fps": 24,
+  "alpha": true,
+  "swap": "hard",
+  "anchor": {
+    "mouth": { "x": 1280, "y": 480 },
+    "head": { "x": 1280, "y": 400 },
+    "origin": "top-left",
+    "note": "All sprites share the full 2560x1440 canvas; draw them at the same rect."
+  },
+  "layers": [
+    { "id": "back_hair", "file": "sprites/back_hair.png" },
+    { "id": "torso", "file": "sprites/torso.png" },
+    { "id": "scarf", "file": "sprites/scarf.png" },
+    { "id": "head", "file": "sprites/head.png" },
+    {
+      "id": "eyes",
+      "default": "open",
+      "states": {
+        "open": "sprites/eyes_open.png",
+        "half": "sprites/eyes_half.png",
+        "closed": "sprites/eyes_closed.png"
+      }
+    },
+    { "id": "brows", "file": "sprites/brows.png" },
+    {
+      "id": "mouth",
+      "default": "rest",
+      "states": {
+        "rest": "sprites/mouth_rest.png",
+        "smile": "sprites/mouth_smile.png",
+        "mbp": "sprites/mouth_mbp.png",
+        "ai": "sprites/mouth_ai.png",
+        "e": "sprites/mouth_e.png",
+        "o": "sprites/mouth_o.png",
+        "u": "sprites/mouth_u.png",
+        "fv": "sprites/mouth_fv.png",
+        "l": "sprites/mouth_l.png"
+      }
+    },
+    { "id": "front_hair", "file": "sprites/front_hair.png" },
+    { "id": "headphones", "file": "sprites/headphones.png" }
+  ],
+  "phonemeMap": {
+    "AA": "ai", "AE": "ai", "AH": "ai", "AY": "ai",
+    "EH": "e", "EY": "e", "IH": "e", "IY": "e",
+    "OW": "o", "AO": "o", "OY": "o",
+    "UW": "u", "UH": "u", "W": "u",
+    "M": "mbp", "B": "mbp", "P": "mbp",
+    "F": "fv", "V": "fv",
+    "L": "l", "TH": "l", "DH": "l",
+    "S": "e", "Z": "e", "SH": "o", "CH": "o", "JH": "o",
+    "T": "ai", "D": "ai", "K": "ai", "G": "ai", "N": "ai", "NG": "ai", "R": "ai", "Y": "e", "HH": "ai",
+    "SIL": "rest", "": "rest"
+  },
+  "previews": {
+    "talkVideo": "previews/hari_talk.mp4",
+    "talkGif": "previews/hari_talk.gif",
+    "blinkGif": "previews/hari_blink.gif"
+  }
+}

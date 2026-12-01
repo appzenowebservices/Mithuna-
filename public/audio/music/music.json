@@ -1,0 +1,31 @@
+{
+  "id": "as-above-so-below",
+  "title": "As Above, So Below",
+  "version": "v01",
+  "bpm": 66,
+  "timeSignature": "4/4",
+  "bars": 17,
+  "durationSeconds": 68.2,
+  "keyCenter": "C",
+  "modes": { "above": "C Lydian (Kalyan)", "below": "C Phrygian (Bhairavi)" },
+  "sections": [
+    { "name": "Above", "bars": [1, 8], "emotion": "weightless wonder" },
+    { "name": "Threshold", "bars": [9, 9], "emotion": "mirror turning" },
+    { "name": "Below", "bars": [10, 17], "emotion": "grounded devotion" }
+  ],
+  "tracks": ["Conductor", "Pad", "Bell Lead", "Drone Bass"],
+  "files": {
+    "midi": "/audio/music/as-above-so-below_v01.mid",
+    "audio": "/audio/music/as-above-so-below_v01.mp3"
+  },
+  "audio": {
+    "codec": "mp3",
+    "bitrate": "192k",
+    "sampleRate": 48000,
+    "channels": 2,
+    "peak": -1.2,
+    "rms": -15.8,
+    "note": "Rendered with FluidSynth through FL Studio's STR_Ensemble.sf2, normalised to -1 dBFS. Source MIDI is the master; re-render in FL for final timbres."
+  },
+  "usage": "Scroll intro (space to earth), title sequence, 4-5s reels loop"
+}

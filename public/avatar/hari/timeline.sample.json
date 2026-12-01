@@ -1,0 +1,21 @@
+[
+  { "t": 0.00, "track": "eyes", "value": "open" },
+  { "t": 0.00, "track": "mouth", "value": "rest" },
+  { "t": 0.29, "track": "mouth", "value": "mbp" },
+  { "t": 0.45, "track": "mouth", "value": "ai" },
+  { "t": 0.66, "track": "mouth", "value": "e" },
+  { "t": 0.83, "track": "mouth", "value": "o" },
+  { "t": 1.04, "track": "mouth", "value": "u" },
+  { "t": 1.20, "track": "mouth", "value": "fv" },
+  { "t": 1.41, "track": "mouth", "value": "l" },
+  { "t": 1.62, "track": "mouth", "value": "ai" },
+  { "t": 1.66, "track": "eyes", "value": "half" },
+  { "t": 1.70, "track": "eyes", "value": "closed" },
+  { "t": 1.75, "track": "eyes", "value": "half" },
+  { "t": 1.79, "track": "eyes", "value": "open" },
+  { "t": 1.83, "track": "mouth", "value": "e" },
+  { "t": 2.00, "track": "mouth", "value": "o" },
+  { "t": 2.16, "track": "mouth", "value": "mbp" },
+  { "t": 2.33, "track": "mouth", "value": "smile" },
+  { "t": 2.50, "track": "mouth", "value": "rest" }
+]

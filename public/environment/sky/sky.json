@@ -1,0 +1,18 @@
+{
+  "id": "scroll-sky",
+  "description": "Vertical narrative sky: deep space at top, atmosphere transition mid, cloudy blue sky at bottom. Designed for scroll-driven backgrounds and 16:9 reel/hero crops.",
+  "orientation": "portrait",
+  "aspect": 0.25,
+  "full": {
+    "1600": { "webp": "/environment/sky/scrollsky-1600.webp", "jpg": "/environment/sky/scrollsky-1600.jpg", "w": 1600, "h": 6400 },
+    "800": { "webp": "/environment/sky/scrollsky-800.webp", "jpg": "/environment/sky/scrollsky-800.jpg", "w": 800, "h": 3200 }
+  },
+  "crops": {
+    "space": { "webp": "/environment/sky/scrollsky-space.webp", "jpg": "/environment/sky/scrollsky-space.jpg", "w": 1920, "h": 1080 },
+    "transition": { "webp": "/environment/sky/scrollsky-mid.webp", "jpg": "/environment/sky/scrollsky-mid.jpg", "w": 1920, "h": 1080 },
+    "atmosphere": { "webp": "/environment/sky/scrollsky-atmosphere.webp", "jpg": "/environment/sky/scrollsky-atmosphere.jpg", "w": 1920, "h": 1080 }
+  },
+  "lqip": "/environment/sky/scrollsky-lqip.webp",
+  "lqipBytes": 332,
+  "scrollMap": { "0": "space", "0.3": "transition", "0.7": "atmosphere", "1": "sky (bottom)" }
+}

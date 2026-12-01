@@ -1,0 +1,400 @@
+/* ============================================================
+   Mithuna Engine — /ar-feature
+   Mobile-first camera passthrough layer. Colors come only from the
+   :root tokens in simhud.css.
+   ============================================================ */
+
+.ar-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--background);
+  font-family: var(--font-body);
+  touch-action: none;
+}
+
+.ar-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ar-video.live {
+  opacity: 1;
+}
+
+.ar-root.mirrored .ar-video,
+.ar-root.mirrored .ar-stage {
+  transform: scaleX(-1);
+}
+
+.ar-demo-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-deep);
+}
+
+.ar-demo-bg::after {
+  content: "";
+  position: absolute;
+  inset: 42% 0 0 0;
+  background-image:
+    linear-gradient(rgba(53, 42, 64, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(53, 42, 64, 0.14) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: perspective(340px) rotateX(56deg);
+  transform-origin: top center;
+  opacity: 0.55;
+}
+
+.ar-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.ar-stage canvas {
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ar-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  background: var(--surface-deep);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 24px;
+}
+
+.ar-fallback b {
+  color: var(--status-err);
+}
+
+/* ---------------- Permission gate ---------------- */
+
+.ar-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.ar-gate-card {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 26px 22px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+}
+
+.ar-gate-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+
+.ar-gate-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.12;
+  letter-spacing: -0.1px;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+.ar-gate-copy {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--hud-dim);
+}
+
+.ar-gate-note {
+  font-size: 11px;
+  letter-spacing: 0.2px;
+  line-height: 1.6;
+  color: var(--hud-dim);
+  opacity: 0.85;
+}
+
+.ar-error {
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--status-err);
+  background: var(--surface-2);
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+}
+
+.ar-cta {
+  padding: 14px 18px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--bg);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s var(--ease-premium), box-shadow 0.15s ease;
+}
+
+.ar-cta:active {
+  transform: scale(0.97);
+}
+
+.ar-cta:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.ar-cta.ghost {
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.ar-back {
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: center;
+  color: var(--hud-dim);
+  text-decoration: none;
+}
+
+.ar-back:hover {
+  color: var(--primary);
+}
+
+/* ---------------- Live HUD ---------------- */
+
+.ar-topbar {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+
+.ar-badge,
+.ar-chip {
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: 999px;
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.ar-badge.live {
+  color: var(--bg);
+  background: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.ar-badge.demo {
+  color: var(--bg);
+  background: var(--info);
+  box-shadow: none;
+}
+
+.ar-chip {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: default;
+}
+
+.ar-chip.hint {
+  color: var(--accent);
+  border-color: rgba(255, 157, 184, 0.5);
+  animation: ar-pulse 1.6s ease-in-out infinite;
+}
+
+.ar-chip.ok {
+  color: var(--accent-green);
+  border-color: rgba(142, 232, 193, 0.5);
+}
+
+button.ar-chip {
+  cursor: pointer;
+}
+
+.ar-controls {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  box-shadow: 0 -8px 24px rgba(53, 42, 64, 0.1);
+}
+
+.ar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ar-row-compact {
+  gap: 12px;
+}
+
+.ar-btn {
+  flex: 1 1 auto;
+  min-width: 62px;
+  padding: 12px 10px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-premium), background 0.15s ease;
+  touch-action: manipulation;
+}
+
+.ar-btn:active {
+  transform: scale(0.96);
+}
+
+.ar-btn.on {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.ar-btn.rec {
+  color: var(--status-err);
+  border-color: rgba(255, 159, 159, 0.5);
+}
+
+.ar-btn.talking {
+  animation: ar-pulse 1.1s ease-in-out infinite;
+}
+
+.ar-btn.rec.recording {
+  color: var(--bg);
+  background: var(--danger);
+  border-color: var(--danger);
+  animation: ar-pulse 1.2s ease-in-out infinite;
+}
+
+.ar-field {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--hud-dim);
+}
+
+.ar-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.ar-asset-name {
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  color: var(--hud-dim);
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes ar-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (min-width: 700px) {
+  .ar-controls {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(640px, 92vw);
+  }
+}
+
+/* ---------------- Motion (brighter, livelier pass) ---------------- */
+
+.ar-gate-card {
+  animation: mithuna-rise 0.5s var(--ease-premium) both;
+}
+
+.ar-badge.live {
+  animation: mithuna-fade 2.4s ease-in-out infinite;
+}
+
+.ar-badge.demo {
+  animation: mithuna-float 4s ease-in-out infinite;
+}
+
+.ar-btn.on {
+  animation: mithuna-breathe 2.8s ease-in-out infinite;
+}
+
+.ar-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}

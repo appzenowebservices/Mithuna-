@@ -1,0 +1,28 @@
+{
+  "id": "space-to-ground",
+  "description": "Narrative layer pair: Earth limb (mid layer, seen coming in from space) and layered ground silhouettes (base layer). Transparent PNG/WebP, 2560x1440.",
+  "canvas": { "width": 2560, "height": 1440 },
+  "layers": [
+    {
+      "id": "earth",
+      "role": "mid",
+      "file": "/environment/layers/earth_layer.webp",
+      "fallback": "/environment/layers/earth_layer.png",
+      "w1920": "/environment/layers/earth_layer-1920.webp",
+      "anchor": "bottom-center",
+      "depth": 0.8,
+      "note": "Limb occupies bottom ~55%. Fade the top edge into space or scroll it upward."
+    },
+    {
+      "id": "ground",
+      "role": "base",
+      "file": "/environment/layers/ground_layer.webp",
+      "fallback": "/environment/layers/ground_layer.png",
+      "w1920": "/environment/layers/ground_layer-1920.webp",
+      "anchor": "bottom",
+      "depth": 0.1,
+      "note": "Three silhouette bands: far ridge (haze), mid hills, near ground. Transparent above y=900."
+    }
+  ],
+  "stacking": ["sky", "earth", "ground", "avatar/UI"]
+}

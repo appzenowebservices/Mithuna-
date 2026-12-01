@@ -1,0 +1,199 @@
+/* /world — standalone 3D view of the voxel street + sprite character */
+
+@import "../ui/tokens.css";
+
+:root {
+  --ink: var(--bg);
+  --dim: var(--text-muted);
+  --line: var(--border);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+body {
+  font-family: var(--font-mono);
+  color: var(--primary);
+}
+
+.world-root {
+  position: fixed;
+  inset: 0;
+}
+
+.world-root canvas {
+  display: block;
+  touch-action: none;
+}
+
+.world-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+}
+
+.world-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.world-kicker {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent);
+}
+
+.world-title b {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 700;
+}
+
+.world-actions {
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+  align-self: center;
+  padding: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.world-btn {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--primary);
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.world-btn:hover {
+  transform: translateY(-1px);
+}
+
+.world-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--line);
+}
+
+.world-btn.on {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.world-links {
+  pointer-events: auto;
+  display: flex;
+  gap: 10px;
+  align-self: flex-start;
+}
+
+.world-links a {
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--dim);
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: all 0.18s ease;
+}
+
+.world-links a:hover {
+  color: var(--primary);
+  border-color: rgba(255, 157, 184, 0.45);
+}
+
+.world-hint {
+  position: absolute;
+  right: 20px;
+  bottom: 22px;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 12px;
+}
+
+@media (max-width: 640px) {
+  .world-hud {
+    padding: 12px;
+  }
+
+  .world-actions {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .world-btn {
+    padding: 10px 14px;
+    font-size: 10px;
+  }
+
+  .world-hint {
+    display: none;
+  }
+}
+
+/* ---------------- Motion (brighter, livelier pass) ---------------- */
+
+.world-title,
+.world-links {
+  animation: mithuna-rise 0.5s var(--ease-premium) both;
+}
+
+.world-actions {
+  animation: mithuna-rise 0.5s var(--ease-premium) both;
+}
+
+.world-btn.on {
+  animation: mithuna-breathe 2.8s ease-in-out infinite;
+}
+
+.world-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+}

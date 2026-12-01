@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Avatar timeline",
+  "description": "Timestamped state changes for the Hari avatar. Time is in seconds from clip start.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["t", "track", "value"],
+    "properties": {
+      "t": { "type": "number", "minimum": 0, "description": "Seconds from clip start" },
+      "track": { "type": "string", "enum": ["mouth", "eyes"] },
+      "value": {
+        "type": "string",
+        "description": "mouth: rest|smile|mbp|ai|e|o|u|fv|l  |  eyes: open|half|closed"
+      },
+      "dur": { "type": "number", "minimum": 0, "description": "Optional hold duration in seconds" }
+    }
+  }
+}

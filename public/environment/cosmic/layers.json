@@ -1,0 +1,605 @@
+{
+  "id": "cosmic-zodiac",
+  "title": "Cosmic Zodiac and Earthly Worlds",
+  "canvas": {
+    "width": 4096,
+    "height": 4096
+  },
+  "preview": "/environment/cosmic/_preview.webp",
+  "alpha": true,
+  "drawOrder": [
+    {
+      "id": "sky-gradient",
+      "file": "/environment/cosmic/sky-gradient.webp"
+    },
+    {
+      "id": "stars",
+      "file": "/environment/cosmic/stars.webp"
+    },
+    {
+      "id": "clouds-halo",
+      "file": "/environment/cosmic/clouds-halo.webp"
+    },
+    {
+      "id": "figure-cloak",
+      "file": "/environment/cosmic/figure-cloak.webp"
+    },
+    {
+      "id": "figure-body",
+      "file": "/environment/cosmic/figure-body.webp"
+    },
+    {
+      "id": "figure-hair",
+      "file": "/environment/cosmic/figure-hair.webp"
+    },
+    {
+      "id": "figure-arm-left",
+      "file": "/environment/cosmic/figure-arm-left.webp"
+    },
+    {
+      "id": "figure-arm-right",
+      "file": "/environment/cosmic/figure-arm-right.webp"
+    },
+    {
+      "id": "orbit-lines",
+      "file": "/environment/cosmic/orbit-lines.webp"
+    },
+    {
+      "id": "zodiac-ring",
+      "file": "/environment/cosmic/zodiac-ring.webp"
+    },
+    {
+      "id": "sun",
+      "file": "/environment/cosmic/sun.webp"
+    },
+    {
+      "id": "planet-moon",
+      "file": "/environment/cosmic/planet-moon.webp",
+      "planet": {
+        "layer": "planet-moon",
+        "focus": {
+          "x": 900,
+          "y": 1780
+        },
+        "radius": 82
+      }
+    },
+    {
+      "id": "planet-mercury",
+      "file": "/environment/cosmic/planet-mercury.webp",
+      "planet": {
+        "layer": "planet-mercury",
+        "focus": {
+          "x": 1370,
+          "y": 1620
+        },
+        "radius": 46
+      }
+    },
+    {
+      "id": "planet-venus",
+      "file": "/environment/cosmic/planet-venus.webp",
+      "planet": {
+        "layer": "planet-venus",
+        "focus": {
+          "x": 1050,
+          "y": 2060
+        },
+        "radius": 58
+      }
+    },
+    {
+      "id": "planet-earth",
+      "file": "/environment/cosmic/planet-earth.webp",
+      "planet": {
+        "layer": "planet-earth",
+        "focus": {
+          "x": 1700,
+          "y": 2160
+        },
+        "radius": 62
+      }
+    },
+    {
+      "id": "planet-mars",
+      "file": "/environment/cosmic/planet-mars.webp",
+      "planet": {
+        "layer": "planet-mars",
+        "focus": {
+          "x": 2280,
+          "y": 2240
+        },
+        "radius": 52
+      }
+    },
+    {
+      "id": "planet-jupiter",
+      "file": "/environment/cosmic/planet-jupiter.webp",
+      "planet": {
+        "layer": "planet-jupiter",
+        "focus": {
+          "x": 2950,
+          "y": 1620
+        },
+        "radius": 118
+      }
+    },
+    {
+      "id": "planet-saturn",
+      "file": "/environment/cosmic/planet-saturn.webp",
+      "planet": {
+        "layer": "planet-saturn",
+        "focus": {
+          "x": 2620,
+          "y": 2070
+        },
+        "radius": 96
+      }
+    },
+    {
+      "id": "planet-uranus",
+      "file": "/environment/cosmic/planet-uranus.webp",
+      "planet": {
+        "layer": "planet-uranus",
+        "focus": {
+          "x": 3250,
+          "y": 1880
+        },
+        "radius": 66
+      }
+    },
+    {
+      "id": "planet-neptune",
+      "file": "/environment/cosmic/planet-neptune.webp",
+      "planet": {
+        "layer": "planet-neptune",
+        "focus": {
+          "x": 3380,
+          "y": 2190
+        },
+        "radius": 58
+      }
+    },
+    {
+      "id": "horizon-haze",
+      "file": "/environment/cosmic/horizon-haze.webp"
+    },
+    {
+      "id": "horizon-mountains",
+      "file": "/environment/cosmic/horizon-mountains.webp"
+    },
+    {
+      "id": "houses-ground",
+      "file": "/environment/cosmic/houses-ground.webp"
+    },
+    {
+      "id": "houses-midground",
+      "file": "/environment/cosmic/houses-midground.webp"
+    },
+    {
+      "id": "house-01-aries",
+      "file": "/environment/cosmic/house-01-aries.webp",
+      "house": {
+        "id": 1,
+        "zodiac": "aries",
+        "layer": "house-01-aries",
+        "focus": {
+          "x": 600,
+          "y": 3000
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-02-taurus",
+      "file": "/environment/cosmic/house-02-taurus.webp",
+      "house": {
+        "id": 2,
+        "zodiac": "taurus",
+        "layer": "house-02-taurus",
+        "focus": {
+          "x": 1560,
+          "y": 3000
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-03-gemini",
+      "file": "/environment/cosmic/house-03-gemini.webp",
+      "house": {
+        "id": 3,
+        "zodiac": "gemini",
+        "layer": "house-03-gemini",
+        "focus": {
+          "x": 2520,
+          "y": 3000
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-04-cancer",
+      "file": "/environment/cosmic/house-04-cancer.webp",
+      "house": {
+        "id": 4,
+        "zodiac": "cancer",
+        "layer": "house-04-cancer",
+        "focus": {
+          "x": 3480,
+          "y": 3000
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-05-leo",
+      "file": "/environment/cosmic/house-05-leo.webp",
+      "house": {
+        "id": 5,
+        "zodiac": "leo",
+        "layer": "house-05-leo",
+        "focus": {
+          "x": 600,
+          "y": 3360
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-06-virgo",
+      "file": "/environment/cosmic/house-06-virgo.webp",
+      "house": {
+        "id": 6,
+        "zodiac": "virgo",
+        "layer": "house-06-virgo",
+        "focus": {
+          "x": 1560,
+          "y": 3360
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-07-libra",
+      "file": "/environment/cosmic/house-07-libra.webp",
+      "house": {
+        "id": 7,
+        "zodiac": "libra",
+        "layer": "house-07-libra",
+        "focus": {
+          "x": 2520,
+          "y": 3360
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-08-scorpio",
+      "file": "/environment/cosmic/house-08-scorpio.webp",
+      "house": {
+        "id": 8,
+        "zodiac": "scorpio",
+        "layer": "house-08-scorpio",
+        "focus": {
+          "x": 3480,
+          "y": 3360
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-09-sagittarius",
+      "file": "/environment/cosmic/house-09-sagittarius.webp",
+      "house": {
+        "id": 9,
+        "zodiac": "sagittarius",
+        "layer": "house-09-sagittarius",
+        "focus": {
+          "x": 600,
+          "y": 3720
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-10-capricorn",
+      "file": "/environment/cosmic/house-10-capricorn.webp",
+      "house": {
+        "id": 10,
+        "zodiac": "capricorn",
+        "layer": "house-10-capricorn",
+        "focus": {
+          "x": 1560,
+          "y": 3720
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-11-aquarius",
+      "file": "/environment/cosmic/house-11-aquarius.webp",
+      "house": {
+        "id": 11,
+        "zodiac": "aquarius",
+        "layer": "house-11-aquarius",
+        "focus": {
+          "x": 2520,
+          "y": 3720
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "house-12-pisces",
+      "file": "/environment/cosmic/house-12-pisces.webp",
+      "house": {
+        "id": 12,
+        "zodiac": "pisces",
+        "layer": "house-12-pisces",
+        "focus": {
+          "x": 3480,
+          "y": 3720
+        },
+        "zoom": 1.4
+      }
+    },
+    {
+      "id": "fg-trees",
+      "file": "/environment/cosmic/fg-trees.webp"
+    },
+    {
+      "id": "fg-rocks",
+      "file": "/environment/cosmic/fg-rocks.webp"
+    },
+    {
+      "id": "frame-border",
+      "file": "/environment/cosmic/frame-border.webp"
+    },
+    {
+      "id": "vignette",
+      "file": "/environment/cosmic/vignette.webp",
+      "blend": "multiply",
+      "opacity": 0.78
+    },
+    {
+      "id": "paper-grain",
+      "file": "/environment/cosmic/paper-grain.webp",
+      "blend": "multiply",
+      "opacity": 0.43
+    }
+  ],
+  "houses": [
+    {
+      "id": 1,
+      "zodiac": "aries",
+      "layer": "house-01-aries",
+      "focus": {
+        "x": 600,
+        "y": 3000
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 2,
+      "zodiac": "taurus",
+      "layer": "house-02-taurus",
+      "focus": {
+        "x": 1560,
+        "y": 3000
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 3,
+      "zodiac": "gemini",
+      "layer": "house-03-gemini",
+      "focus": {
+        "x": 2520,
+        "y": 3000
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 4,
+      "zodiac": "cancer",
+      "layer": "house-04-cancer",
+      "focus": {
+        "x": 3480,
+        "y": 3000
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 5,
+      "zodiac": "leo",
+      "layer": "house-05-leo",
+      "focus": {
+        "x": 600,
+        "y": 3360
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 6,
+      "zodiac": "virgo",
+      "layer": "house-06-virgo",
+      "focus": {
+        "x": 1560,
+        "y": 3360
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 7,
+      "zodiac": "libra",
+      "layer": "house-07-libra",
+      "focus": {
+        "x": 2520,
+        "y": 3360
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 8,
+      "zodiac": "scorpio",
+      "layer": "house-08-scorpio",
+      "focus": {
+        "x": 3480,
+        "y": 3360
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 9,
+      "zodiac": "sagittarius",
+      "layer": "house-09-sagittarius",
+      "focus": {
+        "x": 600,
+        "y": 3720
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 10,
+      "zodiac": "capricorn",
+      "layer": "house-10-capricorn",
+      "focus": {
+        "x": 1560,
+        "y": 3720
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 11,
+      "zodiac": "aquarius",
+      "layer": "house-11-aquarius",
+      "focus": {
+        "x": 2520,
+        "y": 3720
+      },
+      "zoom": 1.4
+    },
+    {
+      "id": 12,
+      "zodiac": "pisces",
+      "layer": "house-12-pisces",
+      "focus": {
+        "x": 3480,
+        "y": 3720
+      },
+      "zoom": 1.4
+    }
+  ],
+  "planets": [
+    {
+      "layer": "planet-moon",
+      "focus": {
+        "x": 900,
+        "y": 1780
+      },
+      "radius": 82
+    },
+    {
+      "layer": "planet-mercury",
+      "focus": {
+        "x": 1370,
+        "y": 1620
+      },
+      "radius": 46
+    },
+    {
+      "layer": "planet-venus",
+      "focus": {
+        "x": 1050,
+        "y": 2060
+      },
+      "radius": 58
+    },
+    {
+      "layer": "planet-earth",
+      "focus": {
+        "x": 1700,
+        "y": 2160
+      },
+      "radius": 62
+    },
+    {
+      "layer": "planet-mars",
+      "focus": {
+        "x": 2280,
+        "y": 2240
+      },
+      "radius": 52
+    },
+    {
+      "layer": "planet-jupiter",
+      "focus": {
+        "x": 2950,
+        "y": 1620
+      },
+      "radius": 118
+    },
+    {
+      "layer": "planet-saturn",
+      "focus": {
+        "x": 2620,
+        "y": 2070
+      },
+      "radius": 96
+    },
+    {
+      "layer": "planet-uranus",
+      "focus": {
+        "x": 3250,
+        "y": 1880
+      },
+      "radius": 66
+    },
+    {
+      "layer": "planet-neptune",
+      "focus": {
+        "x": 3380,
+        "y": 2190
+      },
+      "radius": 58
+    }
+  ],
+  "strata": [
+    {
+      "id": "sky",
+      "group": "01_Sky"
+    },
+    {
+      "id": "figure",
+      "group": "02_Figure"
+    },
+    {
+      "id": "orbital",
+      "group": "03_Orbital"
+    },
+    {
+      "id": "horizon",
+      "group": "04_Horizon"
+    },
+    {
+      "id": "houses",
+      "group": "05_Houses"
+    },
+    {
+      "id": "foreground",
+      "group": "06_Foreground"
+    },
+    {
+      "id": "overlay",
+      "group": "07_Overlay"
+    }
+  ],
+  "rules": {
+    "fullCanvas": true,
+    "transparent": true,
+    "format": "png",
+    "neverTrim": true,
+    "neverResize": true
+  }
+}
