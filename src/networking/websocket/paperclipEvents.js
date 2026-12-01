@@ -1,3 +1,16 @@
+/**
+ * Exponential backoff with full jitter, capped at 30 s, with a 250 ms floor so
+ * a reconnect never fires in a tight loop. Attempt 0 lands at ~0.25–1 s, so a
+ * restarted control plane recovers without a page reload; the cap keeps a long
+ * outage from hammering the server. Exported pure for unit-testing the recovery
+ * policy.
+ */
+export function computeReconnectDelay(attempt) {
+  const cap = Math.min(30_000, 1000 * 2 ** attempt);
+  const floor = 250;
+  return floor + Math.random() * Math.max(0, cap - floor);
+}
+
 export class PaperclipEventSubscriber {
   constructor() {
     this.ws = null;
@@ -5,6 +18,8 @@ export class PaperclipEventSubscriber {
     this.listeners = new Map();
     this.reconnectTimer = null;
     this.isDisposed = false;
+    this.reconnectAttempts = 0;
+    this.statusListeners = new Set();
   }
 
   connect(companyId, host) {
@@ -21,7 +36,26 @@ export class PaperclipEventSubscriber {
     const protocol = typeof window !== "undefined" && window.location.protocol === "https:" ? "wss:" : "ws:";
     this.url = `${protocol}//${resolvedHost}/api/companies/${companyId}/events/ws`;
     this.isDisposed = false;
+    this.reconnectAttempts = 0;
     this.createConnection();
+  }
+
+  /**
+   * Register a listener for socket open/close transitions. Used by the store to
+   * keep `socketConnected` truthful and to trigger a catch-up sync on reopen.
+   * Returns an unsubscribe function.
+   */
+  onStatusChange(callback) {
+    this.statusListeners.add(callback);
+    return () => this.statusListeners.delete(callback);
+  }
+
+  isOpen() {
+    return !!this.ws && this.ws.readyState === WebSocket.OPEN;
+  }
+
+  _notifyStatus(open) {
+    for (const callback of this.statusListeners) callback(open);
   }
 
   createConnection() {
@@ -33,6 +67,8 @@ export class PaperclipEventSubscriber {
         clearTimeout(this.reconnectTimer);
         this.reconnectTimer = null;
       }
+      this.reconnectAttempts = 0;
+      this._notifyStatus(true);
     };
 
     this.ws.onmessage = (event) => {
@@ -45,6 +81,7 @@ export class PaperclipEventSubscriber {
     };
 
     this.ws.onclose = () => {
+      this._notifyStatus(false);
       if (!this.isDisposed) this.scheduleReconnect();
     };
 
@@ -53,12 +90,17 @@ export class PaperclipEventSubscriber {
     };
   }
 
+  // Exponential backoff with full jitter, capped at 30 s. First retry lands at
+  // ~0.25–1 s, so a restarted control plane recovers without a page reload; the
+  // cap keeps a long outage from hammering the server.
   scheduleReconnect() {
     if (this.reconnectTimer || this.isDisposed) return;
+    const delay = computeReconnectDelay(this.reconnectAttempts);
+    this.reconnectAttempts += 1;
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
       this.createConnection();
-    }, 3000);
+    }, delay);
   }
 
   dispatch(event) {
@@ -86,9 +128,11 @@ export class PaperclipEventSubscriber {
   disconnect() {
     this.isDisposed = true;
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
     this.ws?.close();
     this.ws = null;
     this.listeners.clear();
+    this.statusListeners.clear();
   }
 }
 

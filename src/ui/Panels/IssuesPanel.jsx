@@ -6,15 +6,16 @@
 import { useEffect, useState } from "react";
 import { usePaperclipStore } from "../../networking/sync/paperclipStore";
 import { useUiActionStore, uiActionStore } from "./uiActionStore";
+import { useConnectionStatus } from "../../networking/sync/useConnectionStatus";
 
 const STATUS_BADGE = {
-  backlog: "#64748b",
-  todo: "#3b82f6",
-  in_progress: "#f59e0b",
-  in_review: "#a855f7",
-  blocked: "#ef4444",
-  done: "#22c55e",
-  cancelled: "#6b7280",
+  backlog: "#6d6079",
+  todo: "#3f7fb5",
+  in_progress: "#a97610",
+  in_review: "#8b6bbf",
+  blocked: "#c94f5b",
+  done: "#2f8f63",
+  cancelled: "#998da4",
 };
 
 const PRIORITIES = ["low", "medium", "high", "urgent"];
@@ -196,6 +197,7 @@ export function IssuesPanel() {
   const connected = usePaperclipStore((s) => s.connected);
   const issues = usePaperclipStore((s) => s.issues);
   const assignRequest = useUiActionStore((s) => s.assignToAgent);
+  const { status } = useConnectionStatus();
   const [creating, setCreating] = useState(false);
   const [initialAssignee, setInitialAssignee] = useState(null);
 
@@ -233,6 +235,9 @@ export function IssuesPanel() {
 
       <div className="issue-list">
         {!connected && <div className="panel-empty">paperclip offline</div>}
+        {connected && status === "stale" && (
+          <div className="panel-empty">data may be stale — reconnecting…</div>
+        )}
         {connected && issues.length === 0 && !creating && (
           <div className="panel-empty">no issues</div>
         )}

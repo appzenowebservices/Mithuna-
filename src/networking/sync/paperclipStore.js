@@ -1,7 +1,9 @@
 import { useEffect, useReducer } from "react";
 import { paperclipClient } from "../api/paperclipClient";
 import { paperclipEvents } from "../websocket/paperclipEvents";
-import { resolveIntents, pickActiveIssueStatus } from "../../simulation/intent/IntentResolver";
+import { computeDomainSnapshot } from "../../simulation/intent/domainSnapshot.js";
+import { reduceLiveEvent } from "./liveEventReducer.js";
+import { POLL_INTERVAL_MS } from "./connectionStatus.js";
 import {
   setBoardChannelCompany,
   scheduleBoardChannelRefresh,
@@ -9,6 +11,8 @@ import {
 
 const initialState = {
   connected: false,
+  socketConnected: false,
+  lastSyncAt: null,
   companies: [],
   company: null,
   agents: [],
@@ -44,25 +48,66 @@ function setState(partial) {
  * status) from the fetched lists, then resolve character intents from it.
  */
 function recomputeSnapshot() {
-  const agentStatus = {};
-  for (const a of state.agents) {
-    if (a?.id) agentStatus[a.id] = a.status ?? "idle";
-  }
-
-  const statusesByAgent = {};
-  for (const issue of state.issues) {
-    const assignee = issue.assigneeAgentId;
-    if (!assignee || !issue.status) continue;
-    (statusesByAgent[assignee] ??= []).push(issue.status);
-  }
-
-  const issueStatusByAgent = {};
-  for (const id in statusesByAgent) {
-    issueStatusByAgent[id] = pickActiveIssueStatus(statusesByAgent[id]);
-  }
-
-  const intents = resolveIntents(state.agents, { agentStatus, issueStatusByAgent });
+  const { agentStatus, issueStatusByAgent, intents } = computeDomainSnapshot(
+    state.agents,
+    state.issues
+  );
   setState({ agentStatus, issueStatusByAgent, intents });
+}
+
+/**
+ * Record that the snapshot was just confirmed against Paperclip. This is the
+ * clock that drives the fresh/stale distinction: every successful fetch or live
+ * event bumps it, and the UI derives "stale" once it falls N seconds behind.
+ */
+function markSynced() {
+  setState({ lastSyncAt: Date.now() });
+}
+
+let pollTimer = null;
+let polling = false;
+
+/**
+ * One full REST convergence pass. Runs on the fallback interval and on socket
+ * reopen so state never silently diverges when the live-event stream is down.
+ * Each fetch already swallows its own failure and marks `lastSyncAt` on success,
+ * so a partial failure degrades instead of throwing.
+ */
+async function syncNow() {
+  const { company } = state;
+  if (!company) return;
+  await Promise.all([
+    fetchTeams(),
+    fetchProjects(),
+    fetchAgents(),
+    fetchGoals(),
+  ]);
+}
+
+function startPolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(async () => {
+    if (!state.connected || polling) return;
+    polling = true;
+    try {
+      const ok = await paperclipClient.healthCheck();
+      if (!ok) {
+        // No working path to the control plane — be honest about it rather than
+        // leaving a stale "connected" badge up.
+        setState({ connected: false, socketConnected: false });
+        return;
+      }
+      setState({ connected: true });
+      await syncNow();
+    } finally {
+      polling = false;
+    }
+  }, POLL_INTERVAL_MS);
+}
+
+function stopPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
 }
 
 async function fetchAgents() {
@@ -72,6 +117,7 @@ async function fetchAgents() {
     const agents = await paperclipClient.listAgents(company.id);
     setState({ agents });
     recomputeSnapshot();
+    markSynced();
   } catch {
     // keep existing
   }
@@ -83,6 +129,7 @@ async function fetchTeamAgents(teamId) {
   try {
     const teamAgents = await paperclipClient.listAgentsByTeam(company.id, teamId);
     setState({ teamAgents });
+    markSynced();
   } catch {
     // keep existing
   }
@@ -94,6 +141,7 @@ async function fetchTeams() {
   try {
     const teams = await paperclipClient.listTeams(company.id);
     setState({ teams });
+    markSynced();
   } catch {
     // keep existing
   }
@@ -112,6 +160,7 @@ async function fetchProjects() {
       ? projects.find((p) => p.id === nextProjectId) ?? projects[0] ?? null
       : null;
     setState({ projects, project: activeProject, currentProjectId: nextProjectId });
+    markSynced();
     if (activeProject) await fetchIssues();
   } catch {
     // keep existing
@@ -124,6 +173,7 @@ async function fetchGoals() {
   try {
     const goals = await paperclipClient.listGoals(company.id);
     setState({ goals });
+    markSynced();
   } catch {
     // keep existing
   }
@@ -136,6 +186,7 @@ async function fetchIssues() {
     const issues = await paperclipClient.listIssues(company.id, project?.id);
     setState({ issues });
     recomputeSnapshot();
+    markSynced();
   } catch {
     // keep existing
   }
@@ -271,7 +322,7 @@ async function startProject(name) {
     const project = await paperclipClient.createProject(company.id, {
       name,
       metadata: {
-        color: "#7c3aed",
+        color: "#c9b8ff",
         outputType: "text",
         positions: {},
       },
@@ -282,12 +333,12 @@ async function startProject(name) {
       role: "lead",
       title: "Lead Agent",
       adapterType: "hermes_http",
-      adapterConfig: { color: "#7c3aed", index: 1 },
+      adapterConfig: { color: "#c9b8ff", index: 1 },
     });
 
     const updatedProject = await paperclipClient.updateProject(company.id, project.id, {
       leadAgentId: leadAgent.id,
-      metadata: { color: "#7c3aed", positions: { [leadAgent.id]: { x: 0, y: 130 } } },
+      metadata: { color: "#c9b8ff", positions: { [leadAgent.id]: { x: 0, y: 130 } } },
     });
 
     setState({
@@ -301,77 +352,46 @@ async function startProject(name) {
   }
 }
 
-const TERMINAL_RUN_STATUSES = new Set([
-  "completed",
-  "failed",
-  "cancelled",
-  "skipped",
-  "timeout",
-]);
-
-function applyRunEvent(type, payload) {
-  if (!payload?.agentId) return;
-  const runProgress = { ...state.runProgress };
-
-  if (type === "heartbeat.run.progress") {
-    runProgress[payload.agentId] = {
-      runId: payload.runId,
-      issueId: payload.issueId ?? null,
-      phase: payload.phase ?? null,
-      message: payload.message ?? null,
-      updatedAt: payload.updatedAt ?? null,
-    };
-  } else if (type === "heartbeat.run.status") {
-    if (!payload.agentId) return;
-    if (payload.status === "running") {
-      runProgress[payload.agentId] = {
-        runId: payload.runId,
-        issueId: null,
-        phase: null,
-        message: null,
-        updatedAt: payload.startedAt ?? null,
-      };
-    } else if (TERMINAL_RUN_STATUSES.has(payload.status)) {
-      delete runProgress[payload.agentId];
-    }
+function onSocketStatus(open) {
+  setState({ socketConnected: open });
+  if (open) {
+    // The socket reopened — we may have missed events while it was down, so
+    // re-sync the snapshot and confirm the control plane is reachable.
+    setState({ connected: true });
+    void syncNow();
   } else {
-    return;
+    // The live stream dropped. Confirm whether the control plane itself is still
+    // up before declaring the console disconnected: a transient WS blip must not
+    // flip the whole console to OFFLINE when REST is still healthy.
+    void paperclipClient.healthCheck().then((ok) => {
+      if (!ok) setState({ connected: false, socketConnected: false });
+    });
   }
-  setState({ runProgress });
 }
 
 function subscribeToEvents() {
   const { company } = state;
   if (!company) return () => {};
 
-  paperclipEvents.connect(company.id);
-
   const refetchByEvent = (event) => {
     const type = event.type;
-    const payload = event.data ?? event.payload ?? {};
-    if (type.startsWith("heartbeat.run.")) {
-      applyRunEvent(type, payload);
+
+    // Any live event proves the feed is alive — bump the freshness clock before
+    // applying the state transition.
+    markSynced();
+
+    // Pure state transition first (presence, agent status, run progress).
+    const patch = reduceLiveEvent(state, event);
+    if (Object.keys(patch).length > 0) {
+      setState(patch);
     }
+
+    // Side effects: refetch the lists the event type invalidates. `agent.presence`
+    // is push-only (no refetch); `agent.status` only refreshes the agent list.
     if (type === "agent.presence") {
-      const { agentId, state } = payload;
-      if (agentId && state) {
-        setState({ presence: { ...state.presence, [agentId]: state } });
-      }
-    } else if (type === "agent.status") {
-      const { agentId, status } = payload;
-      if (agentId && status) {
-        setState({ agentStatus: { ...state.agentStatus, [agentId]: status } });
-        const intents = resolveIntents(state.agents, {
-          agentStatus: { ...state.agentStatus, [agentId]: status },
-          issueStatusByAgent: state.issueStatusByAgent,
-        });
-        setState({ intents });
-        if (status !== "running" && state.runProgress[agentId]) {
-          const runProgress = { ...state.runProgress };
-          delete runProgress[agentId];
-          setState({ runProgress });
-        }
-      }
+      return;
+    }
+    if (type === "agent.status") {
       fetchAgents();
     } else if (type.startsWith("issue.") || type === "activity.logged") {
       fetchIssues();
@@ -386,10 +406,21 @@ function subscribeToEvents() {
     }
   };
 
-  return paperclipEvents.on("*", refetchByEvent);
+  const offStatus = paperclipEvents.onStatusChange(onSocketStatus);
+  const offEvent = paperclipEvents.on("*", refetchByEvent);
+  // Catch the case where the socket opened before this listener was registered.
+  if (paperclipEvents.isOpen()) setState({ socketConnected: true });
+  startPolling();
+
+  return () => {
+    offStatus();
+    offEvent();
+    stopPolling();
+  };
 }
 
 function reset() {
+  stopPolling();
   setState({ ...initialState });
 }
 

@@ -9,7 +9,9 @@ import { ChatPanel } from "./Panels/ChatPanel";
 import { BoardChannelPanel } from "./Panels/BoardChannelPanel";
 import { RunTranscriptPanel } from "./Panels/RunTranscriptPanel";
 import { CompanySwitcher } from "./Panels/CompanySwitcher";
+import { ConnectionBadge } from "./ConnectionBadge";
 import { LiveCall } from "./Live/LiveCall";
+import { useAuth } from "./authContext";
 import { usePaperclipStore } from "../networking/sync/paperclipStore";
 import { useBoardChannelStore } from "../networking/sync/boardChannelStore";
 import { useLiveStore } from "../services/live/liveStore";
@@ -157,6 +159,7 @@ function ActivityTicker() {
 }
 
 export function DesktopLayout({ children }) {
+  const { requestSignOut } = useAuth();
   const [isSitting, setIsSitting] = useState(playerState.isSitting);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("board"); // board | agents | chat | activity
@@ -211,9 +214,17 @@ export function DesktopLayout({ children }) {
           <span className="dt-brand">MITHUNA // SIMULATION CONSOLE</span>
         </div>
         <div className="dt-right">
+          <ConnectionBadge mode="pill" />
           <CompanySwitcher />
           <LiveButton />
-          <span className="dt-status">UNIT-042 · CONTAINMENT STABLE</span>
+          <button
+            type="button"
+            className="dt-auth"
+            title="Sign out of Paperclip"
+            onClick={requestSignOut}
+          >
+            SIGN OUT
+          </button>
         </div>
       </header>
 
@@ -283,8 +294,8 @@ export function DesktopLayout({ children }) {
                         style={{
                           background: isSitting
                             ? "var(--accent)"
-                            : "radial-gradient(circle at 35% 30%, var(--primary-glow-top), var(--primary))",
-                          color: isSitting ? "#000" : "var(--secondary)",
+                            : "var(--brand-primary)",
+                          color: isSitting ? "var(--secondary)" : "var(--text)",
                         }}
                         onClick={toggleSit}
                       >

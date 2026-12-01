@@ -3,7 +3,7 @@
 // Maps paperclip domain state (agent status + active issue status) to a
 // deterministic character intent. Pure functions, no side effects.
 
-import { ISSUE_STATUS_PRIORITY } from "./types";
+import { ISSUE_STATUS_PRIORITY } from "./types.js";
 
 /** Highest-priority issue status among the ones assigned to an agent. */
 export function pickActiveIssueStatus(statuses = []) {
