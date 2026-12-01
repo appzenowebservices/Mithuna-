@@ -6,6 +6,7 @@ import { Engine } from "../simulation/Engine";
 import { PhoneFrame } from "../ui/PhoneFrame";
 import { DesktopLayout } from "../ui/DesktopLayout";
 import { NoWebGL } from "../ui/NoWebGL";
+import { AuthGate } from "../ui/AuthGate";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { paperclipStore, usePaperclipStore } from "../networking/sync/paperclipStore";
 import { ensureTts, warmupAudio } from "../services/tts/kokoro";
@@ -46,9 +47,28 @@ class CanvasBoundary extends Component {
 function PaperclipBridge() {
   const connected = usePaperclipStore((s) => s.connected);
 
+  // Connect on mount, then keep retrying while disconnected (every 5s, one
+  // attempt at a time). Starting or restarting the control panel after the page
+  // has loaded therefore fills the company dropdown without a manual refresh.
   useEffect(() => {
-    paperclipStore.connect("The Delegation");
-  }, []);
+    if (connected) return undefined;
+    let cancelled = false;
+    let timer = null;
+
+    const attempt = async () => {
+      await paperclipStore.connect("The Delegation");
+      if (cancelled) return;
+      if (!paperclipStore.getState().connected) {
+        timer = setTimeout(attempt, 5000);
+      }
+    };
+
+    void attempt();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [connected]);
 
   useEffect(() => {
     if (!connected) return;
@@ -113,17 +133,21 @@ function SimulationCanvas() {
 export default function App() {
   const isMobile = useIsMobile();
 
-  return isMobile ? (
-    <PhoneFrame>
-      <PaperclipBridge />
-      <TtsWarmup />
-      <SimulationCanvas />
-    </PhoneFrame>
-  ) : (
-    <DesktopLayout>
-      <PaperclipBridge />
-      <TtsWarmup />
-      <SimulationCanvas />
-    </DesktopLayout>
+  return (
+    <AuthGate>
+      {isMobile ? (
+        <PhoneFrame>
+          <PaperclipBridge />
+          <TtsWarmup />
+          <SimulationCanvas />
+        </PhoneFrame>
+      ) : (
+        <DesktopLayout>
+          <PaperclipBridge />
+          <TtsWarmup />
+          <SimulationCanvas />
+        </DesktopLayout>
+      )}
+    </AuthGate>
   );
 }
