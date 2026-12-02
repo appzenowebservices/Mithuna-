@@ -15,7 +15,7 @@
 // handler plus a slow polling fallback.
 
 import { useEffect, useReducer } from "react";
-import { paperclipClient } from "../api/paperclipClient";
+import { paperclipClient } from "../api/paperclipClient.js";
 
 const ACTIVE_ISSUE_STATUSES = ["in_progress", "in_review", "blocked"];
 const INTERACTION_SCAN_LIMIT = 12;

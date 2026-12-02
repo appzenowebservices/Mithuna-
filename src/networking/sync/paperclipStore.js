@@ -1,13 +1,41 @@
 import { useEffect, useReducer } from "react";
-import { paperclipClient } from "../api/paperclipClient";
-import { paperclipEvents } from "../websocket/paperclipEvents";
+import { paperclipClient as defaultClient } from "../api/paperclipClient.js";
+import { paperclipEvents as defaultEvents } from "../websocket/paperclipEvents.js";
 import { computeDomainSnapshot } from "../../simulation/intent/domainSnapshot.js";
 import { reduceLiveEvent } from "./liveEventReducer.js";
 import { POLL_INTERVAL_MS } from "./connectionStatus.js";
 import {
-  setBoardChannelCompany,
-  scheduleBoardChannelRefresh,
-} from "./boardChannelStore";
+  setBoardChannelCompany as defaultSetBoardChannelCompany,
+  scheduleBoardChannelRefresh as defaultScheduleBoardChannelRefresh,
+} from "./boardChannelStore.js";
+
+// ── Injectable seams ────────────────────────────────────────────────
+//
+// The store is a singleton wired directly to the real REST client, WebSocket,
+// wall clock, and timers. `configurePaperclipStore` swaps those bindings so a
+// test can drive the same code against fakes (controllable socket, REST
+// success/failure, an injectable `now`, and manually-stepped timers) without
+// touching the network or sleeping. Each seam defaults to the real singleton,
+// and nothing is configured in production, so runtime behaviour is unchanged.
+let paperclipClient = defaultClient;
+let paperclipEvents = defaultEvents;
+let now = () => Date.now();
+let setIntervalFn = setInterval;
+let clearIntervalFn = clearInterval;
+let setBoardChannelCompany = defaultSetBoardChannelCompany;
+let scheduleBoardChannelRefresh = defaultScheduleBoardChannelRefresh;
+
+export function configurePaperclipStore(deps = {}) {
+  if (deps.client !== undefined) paperclipClient = deps.client;
+  if (deps.events !== undefined) paperclipEvents = deps.events;
+  if (deps.now !== undefined) now = deps.now;
+  if (deps.setInterval !== undefined) setIntervalFn = deps.setInterval;
+  if (deps.clearInterval !== undefined) clearIntervalFn = deps.clearInterval;
+  if (deps.setBoardChannelCompany !== undefined)
+    setBoardChannelCompany = deps.setBoardChannelCompany;
+  if (deps.scheduleBoardChannelRefresh !== undefined)
+    scheduleBoardChannelRefresh = deps.scheduleBoardChannelRefresh;
+}
 
 const initialState = {
   connected: false,
@@ -61,7 +89,7 @@ function recomputeSnapshot() {
  * event bumps it, and the UI derives "stale" once it falls N seconds behind.
  */
 function markSynced() {
-  setState({ lastSyncAt: Date.now() });
+  setState({ lastSyncAt: now() });
 }
 
 let pollTimer = null;
@@ -86,7 +114,7 @@ async function syncNow() {
 
 function startPolling() {
   if (pollTimer) return;
-  pollTimer = setInterval(async () => {
+  pollTimer = setIntervalFn(async () => {
     if (!state.connected || polling) return;
     polling = true;
     try {
@@ -106,7 +134,7 @@ function startPolling() {
 }
 
 function stopPolling() {
-  if (pollTimer) clearInterval(pollTimer);
+  if (pollTimer) clearIntervalFn(pollTimer);
   pollTimer = null;
 }
 
