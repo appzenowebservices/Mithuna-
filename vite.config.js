@@ -1,6 +1,8 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -42,6 +44,35 @@ function vadStaticPlugin() {
   };
 }
 
+// Stamp every production build with its identity (package version + the exact
+// git commit it was built from) into `dist/build-info.json`. This is the
+// artifact the release smoke check #10 curls to prove "deployed commit equals
+// release commit". `git` may be absent (e.g. a tarball build); fall back to
+// "unknown" rather than fail the build.
+function buildInfoPlugin() {
+  const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
+  let commit = "unknown";
+  try {
+    commit = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
+  } catch {
+    commit = "unknown";
+  }
+  return {
+    name: "mithuna-build-info",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "build-info.json",
+        source: JSON.stringify(
+          { name: pkg.name, version: pkg.version, commit, builtAt: new Date().toISOString() },
+          null,
+          2,
+        ),
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
   const paperclipPort = parseInt(env.PAPERCLIP_PORT || "3100", 10);
@@ -49,7 +80,7 @@ export default defineConfig(({ mode }) => {
   const paperclipOrigin = `http://localhost:${paperclipPort}`;
 
   return {
-    plugins: [react(), vadStaticPlugin()],
+    plugins: [react(), vadStaticPlugin(), buildInfoPlugin()],
     root: ".",
     resolve: {
       // transformers.js (STT) and kokoro-js (TTS) each bring their own nested
