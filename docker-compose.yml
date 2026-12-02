@@ -12,7 +12,10 @@ services:
     environment:
       # host:port of the sibling backend containers on the `web` network
       PAPERCLIP_UPSTREAM: "appzeno-agent-panel:3000"
-      HERMES_UPSTREAM: "hermes:8765"
+      # The running hermes container's Docker DNS name is `hermes-gateway`
+      # (MITA-21). `/hermes/*` 502s if this name drifts; core console state
+      # reads Paperclip via /api and is unaffected.
+      HERMES_UPSTREAM: "hermes-gateway:8765"
     networks:
       - web
     healthcheck:

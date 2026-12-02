@@ -12,7 +12,7 @@ FROM nginx:alpine AS runner
 # stock nginx entrypoint). PAPERCLIP_UPSTREAM / HERMES_UPSTREAM come
 # from compose environment, defaults keep nginx starting when env or
 # backends are missing (requests then 502 instead of emerg crash-loop).
-ENV PAPERCLIP_UPSTREAM="appzeno-agent-panel:3100" HERMES_UPSTREAM="hermes:8765"
+ENV PAPERCLIP_UPSTREAM="appzeno-agent-panel:3100" HERMES_UPSTREAM="hermes-gateway:8765"
 COPY nginx.default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /app/dist /usr/share/nginx/html
 EXPOSE 3000
