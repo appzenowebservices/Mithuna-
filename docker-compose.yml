@@ -5,7 +5,12 @@
 # No ports published: Caddy reaches it over the shared `web` network.
 services:
   appzeno-agent:
-    build: .
+    build:
+      context: .
+      args:
+        # Stamped into dist/build-info.json by the build-info plugin (smoke #10).
+        # Set from the host shell at deploy time: APP_COMMIT=$(git rev-parse HEAD)
+        APP_COMMIT: ${APP_COMMIT:-unknown}
     image: mithuna
     container_name: appzeno-agent
     restart: unless-stopped

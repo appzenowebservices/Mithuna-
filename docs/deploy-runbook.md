@@ -90,10 +90,14 @@ On the production host, in the checkout created in step 0:
 ```sh
 git fetch origin
 git checkout <release-commit>          # exact sha from step 2
-docker compose up -d --build           # rebuilds image mithuna, recreates appzeno-agent
+APP_COMMIT=$(git rev-parse HEAD) docker compose up -d --build   # rebuilds image mithuna, recreates appzeno-agent
 docker compose ps
 curl -fsS https://agent.appzenowebservices.com/healthz   # -> ok
 ```
+
+`APP_COMMIT` is passed as a Docker build arg because `.dockerignore` keeps `.git` out of the
+build context — the build-info plugin stamps it into `dist/build-info.json` instead of reading
+git (see `vite.config.js`). If it is not set, the stamp is `unknown` and smoke #10 will fail loudly.
 
 The nginx runner serves `dist/` and proxies `/api` -> Paperclip and `/hermes` -> hermes
 (see `nginx.default.conf.template`). Caddy terminates TLS at the domain.
@@ -120,7 +124,7 @@ Images are built on-host and are **not** versioned; git history is the rollback 
 ```sh
 cd <repo-checkout-on-host>
 git checkout <previous-commit>         # the last known-good sha
-docker compose up -d --build
+APP_COMMIT=$(git rev-parse HEAD) docker compose up -d --build
 curl -fsS https://agent.appzenowebservices.com/build-info.json   # confirm previous commit is live
 ```
 

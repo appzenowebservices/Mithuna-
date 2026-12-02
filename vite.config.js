@@ -47,16 +47,22 @@ function vadStaticPlugin() {
 // Stamp every production build with its identity (package version + the exact
 // git commit it was built from) into `dist/build-info.json`. This is the
 // artifact the release smoke check #10 curls to prove "deployed commit equals
-// release commit". `git` may be absent (e.g. a tarball build); fall back to
-// "unknown" rather than fail the build.
+// release commit".
+//
+// Resolution order:
+//   1. `git rev-parse HEAD` — the local/dev build (git is present).
+//   2. `APP_COMMIT` env var — the Docker build, where `.dockerignore` keeps
+//      `.git` out of the context; the compose build passes it as a build arg.
+//   3. "unknown" — never fail the build over a missing stamp.
 function buildInfoPlugin() {
   const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-  let commit = "unknown";
+  let commit = "";
   try {
     commit = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
   } catch {
-    commit = "unknown";
+    commit = "";
   }
+  if (!commit) commit = process.env.APP_COMMIT || "unknown";
   return {
     name: "mithuna-build-info",
     generateBundle() {

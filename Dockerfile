@@ -4,6 +4,11 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+# `.dockerignore` keeps `.git` out of the context, so the build can't read the
+# commit from git. The compose build passes it as a build arg; the vite
+# build-info plugin stamps it into dist/build-info.json.
+ARG APP_COMMIT=unknown
+ENV APP_COMMIT=$APP_COMMIT
 RUN npm run build
 
 # ---------- runner (static files + backend proxies on :3000) ----------
