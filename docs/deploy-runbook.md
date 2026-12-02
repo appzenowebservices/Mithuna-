@@ -15,9 +15,32 @@
 |---|---|---|
 | local | git, Node 20+ (see `engines`), npm, SSH to `origin` | `node -v` |
 | host | Docker + compose plugin, membership in the `web` network, Caddy routing the domain | `docker compose version` |
-| host | Sibling backends on the `web` network: `appzeno-agent-panel:3000` (Paperclip), `hermes:8765` | `docker ps` |
+| host | Sibling backends on the `web` network: `appzeno-agent-panel:3000` (Paperclip), `hermes-gateway:8765` | `docker ps` |
 
 Server setup (SSH keys, Docker install, firewall, Caddy) is recorded in `devops.txt`.
+
+---
+
+## 0. Prepare the host (first deploy)
+
+The production host has **no git checkout** of this repo (confirmed by
+[MITA-21](/MITA/issues/MITA-21)). The deploy and rollback steps below assume one exists,
+because git history is the rollback surface. Do this once:
+
+```sh
+ssh <host>
+mkdir -p /home/devops/projects/mithuna-engine
+cd /home/devops/projects/mithuna-engine
+git clone git@github.com:appzenowebservices/Mithuna-.git .
+git checkout <release-commit>
+```
+
+If the host already has a checkout, skip the clone and just `git fetch origin && git checkout <sha>`.
+
+**Hermes upstream.** The running hermes container's Docker DNS name is `hermes-gateway`, not
+`hermes`. `docker-compose.yml` sets `HERMES_UPSTREAM: "hermes-gateway:8765"` to match. If that
+container is ever renamed, update this variable — `/hermes/*` (agent chat + live call) 502s
+when the name is wrong; core console state (`/api` -> Paperclip) is unaffected.
 
 ---
 
@@ -62,7 +85,7 @@ The tag is a convenience label; the commit hash in `build-info.json` is the sour
 
 ## 4. Deploy (host)
 
-On the production host, inside the repo checkout that `docker-compose.yml` points at:
+On the production host, in the checkout created in step 0:
 
 ```sh
 git fetch origin
