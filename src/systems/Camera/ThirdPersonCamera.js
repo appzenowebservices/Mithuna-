@@ -8,15 +8,17 @@ const MIN_BOOM_LENGTH = 0.9;
 
 export function getCameraDirection(camera, playerPosition) {
   const forward = new THREE.Vector3();
-  if (playerPosition) {
+  // Use the camera's actual view direction so W always moves where the
+  // camera is looking. Fall back to the player-camera vector only if the
+  // camera matrix is not ready yet.
+  camera.getWorldDirection(forward);
+  forward.y = 0;
+  if (forward.lengthSq() < 1e-6 && playerPosition) {
     forward.set(
       playerPosition.x - camera.position.x,
       0,
       playerPosition.z - camera.position.z
     );
-  } else {
-    camera.getWorldDirection(forward);
-    forward.y = 0;
   }
   forward.y = 0;
   forward.normalize();

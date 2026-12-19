@@ -40,7 +40,7 @@ export function CompanyWorld() {
 
   return (
     <group key={def.id}>
-      <WorldAtmosphere themeKey={def.theme} />
+      <WorldAtmosphere themeKey={def.theme} baked={def.baked} />
 
       <WorldErrorBoundary
         worldPath={def.glb}

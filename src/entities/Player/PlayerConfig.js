@@ -1,8 +1,8 @@
-// src/entities/Player/PlayerConfig.js
+﻿// src/entities/Player/PlayerConfig.js
 
 export const PLAYER_CONFIG = {
-  WALK_SPEED: 1,
-  RUN_SPEED: 2,
+  WALK_SPEED: 1.4,
+  RUN_SPEED: 3.6,
 
   JUMP_IMPULSE: 0.14,
 

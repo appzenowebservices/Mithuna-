@@ -1,4 +1,4 @@
-// src/app/App.jsx
+﻿// src/app/App.jsx
 
 import { Component, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
@@ -114,7 +114,14 @@ function SimulationCanvas() {
     <CanvasBoundary>
       <Canvas
         shadows
-        gl={{ alpha: false }}
+        dpr={[1, 1.5]}
+        performance={{ min: 0.6 }}
+        gl={{
+          alpha: false,
+          toneMappingExposure: 0.9,
+          antialias: true,
+          powerPreference: "high-performance",
+        }}
         camera={{
           position: [5, 5, 5],
           fov: 60,
@@ -151,3 +158,4 @@ export default function App() {
     </AuthGate>
   );
 }
+

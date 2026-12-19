@@ -1,7 +1,7 @@
-/* ============================================================
-   Mithuna Engine — desktop console shell
+﻿/* ============================================================
+   Mithuna Engine â€” desktop console shell
    Bold glass + bento language (Design-Guide.md). Colors come only
-   from the :root tokens in simhud.css — never raw hex here.
+   from the :root tokens in simhud.css â€” never raw hex here.
    ============================================================ */
 
 /* ---------------- Desktop console shell ---------------- */
@@ -147,6 +147,41 @@
   }
   .dt-brand {
     font-size: 10px;
+    max-width: 30vw;
+  }
+  .desktop-topbar {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .dt-right {
+    gap: 8px;
+  }
+  .company-switcher {
+    gap: 4px;
+  }
+  .company-switcher .cs-label {
+    display: none;
+  }
+  .cs-active {
+    max-width: 36vw;
+    padding: 4px 7px 4px 5px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .cs-menu {
+    position: fixed;
+    top: 56px;
+    right: 8px;
+    left: auto;
+    min-width: 200px;
+    max-width: min(260px, 90vw);
+  }
+  .dt-auth {
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+  .dt-toggle-label {
+    display: none;
   }
 }
 
@@ -231,6 +266,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  position: relative;
 }
 
 .cs-label {
@@ -265,6 +301,126 @@
   cursor: not-allowed;
 }
 
+/* Active company pill with the uploaded logo */
+.cs-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(20, 15, 30, 0.08);
+}
+
+.cs-active:hover:not(:disabled),
+.cs-active.open {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(53, 42, 64, 0.12);
+}
+
+.cs-active:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cs-active-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-chevron {
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.cs-logo {
+  border-radius: 8px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--border);
+}
+
+.cs-logo-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.cs-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.98);
+  box-shadow: 0 18px 40px rgba(20, 15, 30, 0.22);
+  backdrop-filter: blur(12px);
+}
+
+.cs-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.cs-opt:hover {
+  background: rgba(53, 42, 64, 0.06);
+}
+
+.cs-opt.on {
+  border-color: var(--border);
+  background: rgba(53, 42, 64, 0.08);
+}
+
+.cs-opt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cs-opt-name {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-opt-prefix {
+  color: var(--hud-dim);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
 .cs-refresh {
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid var(--border);
@@ -290,7 +446,7 @@
   cursor: not-allowed;
 }
 
-/* ---------------- Body — full-bleed viewport + overlay drawer ---------------- */
+/* ---------------- Body â€” full-bleed viewport + overlay drawer ---------------- */
 
 .desktop-body {
   flex: 1;
@@ -341,7 +497,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 360px;
+  width: 400px;
   max-width: 88vw;
   z-index: 30;
   display: flex;
@@ -620,10 +776,11 @@
 .agent-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-top: 12px;
-  max-height: 260px;
+  max-height: min(52vh, 520px);
   overflow-y: auto;
+  padding-right: 2px;
 }
 
 .agent-list::-webkit-scrollbar {
@@ -710,8 +867,39 @@
 }
 
 .agent-status {
-  font-size: 10px;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
   flex: none;
+}
+
+.agent-memory-trigger,
+.agent-chat-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid rgba(53, 42, 64, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #5b4a6d;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.agent-memory-trigger:hover,
+.agent-memory-trigger.on,
+.agent-chat-trigger:hover {
+  border-color: var(--border-strong);
+  background: rgba(53, 42, 64, 0.08);
+  color: var(--hud-text);
+}
+
+.agent-chat-trigger:hover {
+  color: var(--primary);
 }
 
 .agent-row {
@@ -720,6 +908,113 @@
 
 .agent-row.expanded {
   border-color: rgba(201, 184, 255, 0.45);
+}
+
+/* ---------------- Team directory (floor plaque) ---------------- */
+
+.agent-team-group {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    var(--surface-2) 60%,
+    rgba(201, 184, 255, 0.12) 100%
+  );
+  padding: 10px 11px 11px;
+  box-shadow: var(--shadow-xs);
+}
+
+.agent-team-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 2px 1px 9px;
+  border-bottom: 1px solid rgba(53, 42, 64, 0.14);
+  margin-bottom: 9px;
+}
+
+.agent-team-swatch {
+  width: 7px;
+  height: 22px;
+  border-radius: 4px;
+  flex: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55), 0 2px 8px rgba(53, 42, 64, 0.18);
+}
+
+.agent-team-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-team-count {
+  flex: none;
+  min-width: 22px;
+  padding: 2px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.4;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.agent-team-group .agent-row {
+  margin-top: 7px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.agent-team-group .agent-row:first-of-type {
+  margin-top: 0;
+}
+
+.agent-team-group .agent-row:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+
+.agent-team-group .agent-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.agent-team-group .agent-name {
+  font-size: 12.5px;
+}
+
+.agent-team-group .panel-empty {
+  padding: 8px 2px 2px;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Small team tag used by the in-world name plates */
+.agent-tag-teamname {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+  margin-left: 2px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(53, 42, 64, 0.2);
 }
 
 /* ---------------- buddhi memory drawer ---------------- */
@@ -947,6 +1242,135 @@
   gap: 8px;
 }
 
+/* ---------- per-issue generated artifacts ---------- */
+
+.issue-artifacts-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.issue-artifacts-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.4);
+  color: var(--hud-dim);
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.issue-artifacts-toggle.empty {
+  opacity: 0.45;
+  cursor: default;
+  border-style: dotted;
+}
+
+.issue-artifacts-toggle.open {
+  border-style: solid;
+  color: var(--primary);
+}
+
+.artifact-clip {
+  font-size: 9px;
+  line-height: 1;
+}
+
+.artifact-caret {
+  font-size: 8px;
+  line-height: 1;
+}
+
+.issue-artifacts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.artifact-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.artifact-kind {
+  flex: none;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.artifact-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--hud-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artifact-meta {
+  flex: none;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: var(--hud-dim);
+}
+
+.artifact-link {
+  flex: none;
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.artifact-doc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.artifact-preview {
+  width: 100%;
+  max-height: 160px;
+  overflow: auto;
+  margin: 2px 0 0;
+  padding: 6px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 8.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  color: var(--hud-text);
+}
+
 .status-badge {
   font-size: 8.5px;
   font-weight: 900;
@@ -1083,6 +1507,16 @@
   box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
 }
 
+.agent-tag-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.7);
+}
+
 /* ---------------- Live work bubble over agents ---------------- */
 
 .agent-bubble {
@@ -1163,6 +1597,32 @@
 .chat-actions {
   display: inline-flex;
   gap: 6px;
+}
+
+.chat-soul-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 184, 255, 0.45);
+  background: rgba(37, 25, 54, 0.75);
+  color: #e7dcff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.chat-soul-badge.mechanical {
+  border-color: rgba(53, 42, 64, 0.25);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--hud-dim);
+}
+
+.chat-soul-badge.twin {
+  border-color: rgba(142, 232, 193, 0.45);
+  background: rgba(22, 54, 42, 0.7);
+  color: #bdf5d9;
 }
 
 .chat-action {
@@ -1357,10 +1817,148 @@
   letter-spacing: 1px;
 }
 
+/* ---------------- Conference Room (Paperclip board chat) ---------------- */
+
+.board-chat-panel {
+  border-color: rgba(201, 184, 255, 0.4);
+}
+
+.board-chat-count {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  opacity: 0.9;
+}
+
+.board-chat-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -6px 0 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed rgba(53, 42, 64, 0.16);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.board-chat-sub span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--hud-dim);
+}
+
+.board-chat-log {
+  gap: 9px;
+  min-height: 220px;
+  max-height: min(46vh, 440px);
+  margin-bottom: 12px;
+}
+
+.board-chat-line {
+  border-radius: 12px;
+}
+
+.board-chat-line .chat-role {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.board-chat-team {
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+
+.board-chat-time {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 8px;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.4;
+}
+
+.board-chat-line.is-streaming {
+  border-left-style: dashed;
+}
+
+.board-chat-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 4px 2px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+
+.board-chat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse 1s steps(2, start) infinite;
+}
+
+.board-chat-error {
+  padding: 7px 9px;
+  border: 1px dashed rgba(201, 79, 91, 0.45);
+  border-radius: 10px;
+  background: rgba(201, 79, 91, 0.08);
+  font-size: 10px;
+  font-weight: 700;
+  color: #c94f5b;
+}
+
 /* ---------------- Board Channel (per-company action feed) ---------------- */
 
 .board-channel-panel {
   border-color: rgba(255, 157, 184, 0.35);
+}
+
+.bc-details {
+  margin: 6px 0 2px;
+  font-size: 9.5px;
+  color: var(--hud-dim);
+}
+
+.bc-details summary {
+  cursor: pointer;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bc-details > div {
+  margin-top: 4px;
+  max-height: 150px;
+  overflow: auto;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.bc-error {
+  margin: 6px 0 2px;
+  padding: 6px 8px;
+  border: 1px dashed rgba(201, 79, 91, 0.5);
+  border-radius: 8px;
+  background: rgba(201, 79, 91, 0.08);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #c94f5b;
 }
 
 .bc-badge {
@@ -2079,7 +2677,7 @@
 }
 
 /* ============================================================
-   Premium consumer polish — readability, breathing room, motion
+   Premium consumer polish â€” readability, breathing room, motion
    ============================================================ */
 
 .desktop button,
@@ -2099,7 +2697,7 @@
   transform: translateY(0) scale(0.98);
 }
 
-/* Readable body text — no more micro-text */
+/* Readable body text â€” no more micro-text */
 .vital,
 .guide-row,
 .agent-name,
@@ -2214,4 +2812,663 @@
 
 .qa-item .act-btn:hover {
   transform: translateY(-3px) scale(1.07);
+}
+
+
+
+
+
+/* ---------------- Rail sub-tabs (Inbox / Tasks) ---------------- */
+
+.rail-subtabs {
+  position: sticky;
+  top: -16px;
+  z-index: 6;
+  display: flex;
+  gap: 4px;
+  margin: -6px 0 2px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: 0 3px 10px rgba(53, 42, 64, 0.06);
+}
+
+.rail-subtab {
+  flex: 1;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--hud-dim);
+  cursor: pointer;
+  transition: all 0.15s ease-out;
+}
+
+.rail-subtab:hover {
+  color: var(--primary);
+}
+
+.rail-subtab.on {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.rail-subtab-count {
+  display: inline-flex;
+  min-width: 16px;
+  justify-content: center;
+  margin-left: 4px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: rgba(53, 42, 64, 0.12);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- Artifact document modal ---------------- */
+
+.artifact-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(22, 18, 28, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.artifact-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 92vw);
+  max-height: 84vh;
+  padding: 18px 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.artifact-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.artifact-modal-head h3 {
+  margin: 3px 0 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.artifact-modal-kicker {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+
+.artifact-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.artifact-modal-actions a {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.artifact-modal-actions button {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.artifact-modal-body {
+  margin: 12px 0 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--hud-text);
+}
+
+/* ---------------- Readability + issue row layout pass ---------------- */
+
+.rail-content { font-size: 14px; }
+.panel-title { font-size: 13px; }
+.vital { font-size: 13px; }
+.agent-name { font-size: 13px; }
+.agent-role { font-size: 10.5px; }
+.agent-team-name { font-size: 12px; }
+.agent-team-count { font-size: 10px; }
+.rail-subtab { font-size: 11px; }
+.issue-title { font-size: 13.5px; }
+.issue-assignee { font-size: 10.5px; }
+.issue-action { font-size: 8.5px; }
+.artifact-name { font-size: 11px; }
+.artifact-kind { font-size: 8px; }
+.artifact-meta { font-size: 8.5px; }
+.issue-artifacts-toggle { font-size: 9px; }
+.bc-title { font-size: 12.5px; }
+.bc-sub { font-size: 10px; }
+.bc-question-prompt { font-size: 12px; }
+.bc-opt { font-size: 11px; }
+.bc-ticker-line { font-size: 10.5px; }
+.chat-text { font-size: 12.5px; }
+
+.issue-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.issue-head .issue-title {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.issue-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.issue-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.issue-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.5);
+  font-family: inherit;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.issue-action svg {
+  width: 12px;
+  height: 12px;
+}
+
+.issue-action:hover {
+  border-color: var(--primary);
+}
+
+.issue-action.start { color: #2f8f63; }
+.issue-action.ship { color: #1f4d3b; background: var(--accent-green); border-color: transparent; }
+.issue-action.revise { color: #a97610; }
+.issue-action.unblock { color: #3f7fb5; }
+.issue-action.cancel { color: #c94f5b; }
+
+.issue-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------------- Markdown document view ---------------- */
+
+.artifact-modal-body {
+  margin-top: 12px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--hud-text);
+  white-space: normal;
+}
+
+.md-body > :first-child { margin-top: 0; }
+.md-body > :last-child { margin-bottom: 0; }
+.md-body h1,
+.md-body h2,
+.md-body h3,
+.md-body h4 {
+  margin: 18px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--primary);
+}
+.md-body h1 { font-size: 21px; }
+.md-body h2 { font-size: 17px; }
+.md-body h3 { font-size: 15px; }
+.md-body h4 { font-size: 13.5px; }
+.md-body p { margin: 0 0 10px; }
+.md-body ul,
+.md-body ol { margin: 0 0 10px; padding-left: 22px; }
+.md-body li { margin-bottom: 4px; }
+.md-body strong { font-weight: 900; color: var(--primary); }
+.md-body em { font-style: italic; }
+.md-body a { color: var(--primary); text-decoration: underline; }
+.md-body code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(53, 42, 64, 0.1);
+  font-size: 11.5px;
+}
+.md-body .md-code {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #232733;
+  color: #ece9f5;
+  overflow: auto;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.md-body blockquote {
+  margin: 0 0 10px;
+  padding: 6px 11px;
+  border-left: 3px solid var(--accent);
+  background: rgba(201, 184, 255, 0.12);
+  color: var(--hud-text);
+}
+.md-body hr {
+  margin: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.md-body .md-empty,
+.md-empty {
+  margin: 0;
+  font-size: 11px;
+  color: var(--hud-dim);
+  font-style: italic;
+}
+
+/* ---------------- Paperclip work inbox ---------------- */
+
+.inbox-panel {
+  border-color: rgba(255, 157, 184, 0.35);
+}
+
+.inbox-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -6px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(53, 42, 64, 0.16);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary);
+}
+
+.inbox-sub span {
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: var(--hud-dim);
+}
+
+.inbox-group {
+  margin-top: 12px;
+}
+
+.inbox-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+
+.inbox-group-count {
+  min-width: 18px;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 8.5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.inbox-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 7px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.inbox-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inbox-item-key {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+}
+
+.inbox-item-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--hud-text);
+  text-decoration: none;
+}
+
+.inbox-item-title:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.inbox-item-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--hud-dim);
+}
+
+.board-chat-avatar {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  margin-right: 2px;
+}
+
+.issue-artifacts-toggle svg {
+  width: 11px;
+  height: 11px;
+}
+
+.artifact-caret {
+  width: 10px;
+  height: 10px;
+  opacity: 0.55;
+  transition: transform 0.15s ease-out;
+}
+
+.issue-artifacts-toggle.open .artifact-caret {
+  transform: rotate(180deg);
+}
+
+/* ---------------- Warm card surfaces (replace flat grey) ---------------- */
+
+.issue-row {
+  background: linear-gradient(155deg, #fffdfb 0%, #fff5f1 100%);
+  border: 1px solid rgba(53, 42, 64, 0.14);
+  border-left-width: 3px;
+  border-left-style: solid;
+  border-left-color: transparent;
+  box-shadow: 0 2px 10px rgba(53, 42, 64, 0.05);
+}
+
+.issue-row:hover {
+  border-color: rgba(220, 120, 150, 0.45);
+  box-shadow: 0 6px 18px rgba(53, 42, 64, 0.1);
+}
+
+.inbox-item {
+  background: linear-gradient(155deg, #fffdfb 0%, #fff6f2 100%);
+  border: 1px solid rgba(53, 42, 64, 0.13);
+  border-left-width: 3px;
+  border-left-style: solid;
+  border-left-color: transparent;
+  box-shadow: 0 2px 8px rgba(53, 42, 64, 0.04);
+}
+
+.inbox-item:hover {
+  border-color: rgba(220, 120, 150, 0.42);
+  box-shadow: 0 5px 14px rgba(53, 42, 64, 0.08);
+}
+
+.artifact-item {
+  background: #fffaf8;
+  border-color: rgba(53, 42, 64, 0.12);
+}
+
+.artifact-item:hover {
+  background: #fff7f4;
+}
+
+.issue-artifacts-toggle {
+  background: #fffaf8;
+}
+
+.issue-artifacts-toggle.open {
+  background: #fff4ef;
+}
+
+/* ── Comms panel: doodle board-chat skin ─────────────────── */
+.chat-panel {
+  background: #fbf7ee;
+  border-color: rgba(53, 42, 64, 0.18);
+  box-shadow: 0 10px 30px rgba(53, 42, 64, 0.1);
+  overflow: hidden;
+}
+
+.chat-panel .panel-title {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(53, 42, 64, 0.16);
+}
+
+.chat-panel .chat-log {
+  background-color: #fbf7ee;
+  background-image: linear-gradient(rgba(251, 247, 238, 0.86), rgba(251, 247, 238, 0.86)), url("/board-chat-bg.png");
+  background-size: auto, 460px;
+  background-repeat: repeat;
+  background-position: center;
+  border: 1px solid rgba(53, 42, 64, 0.14);
+  border-radius: 16px;
+  padding: 12px;
+  min-height: 180px;
+  max-height: 56vh;
+  overflow-y: auto;
+}
+
+.chat-panel .chat-line {
+  width: fit-content;
+  max-width: 92%;
+  padding: 9px 11px;
+  border: 1px solid rgba(53, 42, 64, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 6px rgba(53, 42, 64, 0.06);
+}
+
+.chat-panel .chat-line.chat-user {
+  align-self: flex-end;
+  margin-left: auto;
+  background: #f0e9ff;
+  border-color: rgba(144, 116, 255, 0.28);
+  border-left: 1px solid rgba(144, 116, 255, 0.28);
+  border-radius: 14px 14px 4px 14px;
+}
+
+.chat-panel .chat-line.chat-agent {
+  align-self: flex-start;
+  background: #fffdf8;
+  border-left: 1px solid rgba(201, 184, 255, 0.4);
+  border-radius: 14px 14px 14px 4px;
+}
+
+.chat-panel .chat-role {
+  color: #7b6a8e;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.chat-panel .chat-line.chat-user .chat-role {
+  color: #6b4fd8;
+}
+
+.chat-panel .chat-line.chat-agent .chat-role {
+  color: #8a6a3f;
+}
+
+.chat-panel .chat-text {
+  color: #352a40;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.chat-panel .chat-empty {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px dashed rgba(53, 42, 64, 0.18);
+  border-radius: 14px;
+  color: #7b6a8e;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.chat-panel .chat-input input {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(53, 42, 64, 0.18);
+  border-radius: 12px;
+}
+
+.chat-panel .chat-input input:focus {
+  border-color: #8a6cff;
+  box-shadow: 0 0 0 3px rgba(138, 108, 255, 0.14);
+}
+
+.chat-panel .chat-send {
+  border-radius: 12px;
+  padding: 0 14px;
+  letter-spacing: 0.08em;
+}
+
+.chat-panel .chat-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.chat-panel .chat-action svg {
+  display: block;
+}
+
+.chat-panel .chat-soul-badge {
+  align-self: center;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 8.5px;
+}
+
+/* ---------------- Inspector rail participates in layout ---------------- */
+
+.desktop-body {
+  position: relative;
+  display: flex;
+}
+
+.inspector-rail {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  flex: 0 0 400px;
+  width: 400px;
+  height: 100%;
+  min-height: 0;
+  z-index: 30;
+  transform: none;
+  transition:
+    flex-basis 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.14s ease;
+}
+
+.inspector-rail.closed {
+  flex-basis: 0;
+  width: 0;
+  min-width: 0;
+  border-left: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: none;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .inspector-rail {
+    flex-basis: 300px;
+    width: 300px;
+  }
+}
+
+.chat-status {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(201, 184, 255, 0.14);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--hud-dim);
+}
+
+.chat-status-error {
+  border: 1px dashed rgba(201, 79, 91, 0.45);
+  background: rgba(201, 79, 91, 0.08);
+  color: #c94f5b;
 }

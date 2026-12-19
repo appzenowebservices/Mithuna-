@@ -1,6 +1,7 @@
-// Hari as an in-world AI agent: a camera-facing layered avatar with blink and
-// viseme states, plus the shared blob shadow. Textures are loaded once and
-// shared by every agent on the page.
+﻿// Hari as an in-world AI agent: a camera-facing layered avatar with blink and
+// viseme states, plus the shared blob shadow. Textures, geometry and materials
+// are shared by every agent, and blink/viseme animation is frame-driven (no
+// per-agent timers or React state churn).
 
 import { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -8,13 +9,40 @@ import * as THREE from "three";
 import { HARI } from "../../ar/assets/hari";
 import { BlobShadow } from "../../ar/character/BlobShadow";
 
-const AVATAR_HEIGHT = 1.32;
-const TALK_INTERVAL = 110;
+const AVATAR_HEIGHT = 1.6;
+const AVATAR_WIDTH =
+  AVATAR_HEIGHT * (HARI.canvas.width / HARI.canvas.height);
+const TALK_INTERVAL = 0.11;
+
 const _position = new THREE.Vector3();
 const _quaternion = new THREE.Quaternion();
 const _euler = new THREE.Euler();
 
 let helper = null;
+
+// One plane for every layer on every agent.
+const PLANE = new THREE.PlaneGeometry(AVATAR_WIDTH, AVATAR_HEIGHT);
+
+// Materials are a pure function of the layer texture, so all agents share them.
+const materialCache = new Map();
+function materialFor(texture) {
+  if (!texture) return null;
+  const key = texture.uuid;
+  let material = materialCache.get(key);
+  if (!material) {
+    material = new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      opacity: 1,
+      depthWrite: false,
+      alphaTest: 0.01,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    materialCache.set(key, material);
+  }
+  return material;
+}
 
 function loadHariTextures() {
   if (helper) return helper;
@@ -61,67 +89,34 @@ function useHariTextures() {
   return textures;
 }
 
+const EYE_LAYER = HARI.layers.find((layer) => layer.id === "eyes") ?? null;
+const MOUTH_LAYER = HARI.layers.find((layer) => layer.id === "mouth") ?? null;
+const DEFAULT_MOUTH = HARI.defaultMouth ?? "smile";
+const TALK_MOUTHS = HARI.talkMouths?.length
+  ? HARI.talkMouths
+  : ["ai", "e", "o", "smile", "rest"];
+
 export function HariAgent({ talking = false }) {
   const textures = useHariTextures();
-  const [eyeState, setEyeState] = useState("open");
-  const [mouthState, setMouthState] = useState(HARI.defaultMouth ?? "smile");
   const groupRef = useRef();
   const rotorRef = useRef();
   const shadowRef = useRef();
   const shadowMaterialRef = useRef();
-  const phase = useRef(Math.random() * Math.PI * 2);
+  const eyeRef = useRef();
+  const mouthRef = useRef();
+  const phase = useRef(Math.random() * 100);
+  const lastState = useRef({ eye: null, mouth: null });
   const camera = useThree((state) => state.camera);
   const height = AVATAR_HEIGHT;
-  const width = height * (HARI.canvas.width / HARI.canvas.height);
-
-  // Independent blink cycle per agent, so the crowd doesn't synchronise.
-  useEffect(() => {
-    let alive = true;
-    const timers = [];
-    const later = (fn, ms) => {
-      const id = setTimeout(fn, ms);
-      timers.push(id);
-    };
-    const schedule = () => {
-      later(() => {
-        if (!alive) return;
-        setEyeState("half");
-        later(() => setEyeState("closed"), 45);
-        later(() => setEyeState("half"), 120);
-        later(() => setEyeState("open"), 175);
-        schedule();
-      }, 2800 + Math.random() * 2800);
-    };
-    schedule();
-    return () => {
-      alive = false;
-      for (const id of timers) clearTimeout(id);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!talking) {
-      setMouthState(HARI.defaultMouth ?? "smile");
-      return undefined;
-    }
-    const cycle = HARI.talkMouths?.length
-      ? HARI.talkMouths
-      : ["ai", "e", "o", "smile", "rest"];
-    let index = 0;
-    setMouthState(cycle[0]);
-    const id = setInterval(() => {
-      index = (index + 1) % cycle.length;
-      setMouthState(cycle[index]);
-    }, TALK_INTERVAL);
-    return () => clearInterval(id);
-  }, [talking]);
 
   useFrame((state) => {
     const group = groupRef.current;
     if (!group) return;
 
-    group.position.y = Math.sin(state.clock.elapsedTime * 1.7 + phase.current) * 0.018;
+    const t = state.clock.elapsedTime + phase.current;
 
+    // Idle bob + billboard the layered avatar at the camera.
+    group.position.y = Math.sin(t * 1.7) * 0.018;
     if (rotorRef.current) {
       group.updateWorldMatrix(true, false);
       group.getWorldPosition(_position);
@@ -133,6 +128,34 @@ export function HariAgent({ talking = false }) {
       );
       rotorRef.current.rotation.y = worldYaw - parentYaw;
     }
+
+    if (!textures) return;
+
+    // Blink: ~4 s cycle, 0.28 s animation, per-agent phase offset.
+    const blink = t % 4.2;
+    const eye =
+      blink < 0.08 ? "half" : blink < 0.16 ? "closed" : blink < 0.24 ? "half" : "open";
+    if (eyeRef.current && lastState.current.eye !== eye) {
+      const url = EYE_LAYER?.states?.[eye] ?? EYE_LAYER?.url;
+      const texture = url ? textures.get(url) : null;
+      if (texture) {
+        eyeRef.current.material = materialFor(texture);
+        lastState.current.eye = eye;
+      }
+    }
+
+    // Talk: cycle the mouth textures at ~9 fps while speaking.
+    const mouth = talking
+      ? TALK_MOUTHS[Math.floor(t / TALK_INTERVAL) % TALK_MOUTHS.length]
+      : DEFAULT_MOUTH;
+    if (mouthRef.current && lastState.current.mouth !== mouth) {
+      const url = MOUTH_LAYER?.states?.[mouth] ?? MOUTH_LAYER?.url;
+      const texture = url ? textures.get(url) : null;
+      if (texture) {
+        mouthRef.current.material = materialFor(texture);
+        lastState.current.mouth = mouth;
+      }
+    }
   });
 
   return (
@@ -142,30 +165,27 @@ export function HariAgent({ talking = false }) {
           {HARI.layers.map((layer, index) => {
             const state =
               layer.id === "eyes"
-                ? eyeState
+                ? lastState.current.eye ?? "open"
                 : layer.id === "mouth"
-                  ? mouthState
+                  ? lastState.current.mouth ?? DEFAULT_MOUTH
                   : null;
-            const url = state ? layer.states?.[state] : layer.url;
-            const texture = textures?.get(url);
+            const stateUrl = state ? layer.states?.[state] : null;
+            const texture =
+              textures?.get(stateUrl ?? layer.url) ?? textures?.get(layer.url);
             if (!texture) return null;
+
+            const isEye = layer.id === "eyes";
+            const isMouth = layer.id === "mouth";
+
             return (
               <mesh
                 key={layer.id}
+                ref={isEye ? eyeRef : isMouth ? mouthRef : undefined}
+                geometry={PLANE}
+                material={materialFor(texture)}
                 position={[0, height / 2, index * 0.001]}
                 renderOrder={index}
-              >
-                <planeGeometry args={[width, height]} />
-                <meshBasicMaterial
-                  map={texture}
-                  transparent
-                  opacity={1}
-                  depthWrite={false}
-                  alphaTest={0.01}
-                  side={THREE.DoubleSide}
-                  toneMapped={false}
-                />
-              </mesh>
+              />
             );
           })}
         </group>
@@ -173,8 +193,9 @@ export function HariAgent({ talking = false }) {
       <BlobShadow
         shadowRef={shadowRef}
         materialRef={shadowMaterialRef}
-        size={0.9}
+        size={0.72}
       />
     </>
   );
 }
+

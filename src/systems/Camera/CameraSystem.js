@@ -1,257 +1,156 @@
-// src/systems/Camera/CameraSystem.js
+﻿// src/systems/Camera/CameraSystem.js
+//
+// Open-world third-person chase camera: orbit yaw/pitch, collision-aware
+// boom, exponential follow smoothing and auto-centre behind movement.
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import { playerState } from "../../entities/Player/playerState";
-
 import { initializeMouseLook } from "./MouseLook";
 import { cameraState } from "./cameraState";
 import { cameraStore, CameraMode } from "./cameraStore";
-import { computeCameraTransform, resolveCameraCollision } from "./ThirdPersonCamera";
+import { resolveCameraCollision } from "./ThirdPersonCamera";
 
 initializeMouseLook();
 
-const desiredPosition = new THREE.Vector3();
-const smoothedPosition = new THREE.Vector3();
-const playerVel = new THREE.Vector3();
-const lookaheadOffset = new THREE.Vector3();
-const lookTarget = new THREE.Vector3();
-const _followDelta = new THREE.Vector3();
+const _desired = new THREE.Vector3();
+const _offset = new THREE.Vector3();
+const _target = new THREE.Vector3();
+const _smoothed = new THREE.Vector3();
+const _look = new THREE.Vector3();
+const _vel = new THREE.Vector3();
+const _velSmooth = new THREE.Vector3();
 
 export function CameraSystem() {
   const camera = useThree((state) => state.camera);
-
-  const prevPlayerPos = useRef(new THREE.Vector3());
-  const velAccumulator = useRef(new THREE.Vector3());
   const initialized = useRef(false);
-  const previousCameraMode = useRef(null);
+  const prevPos = useRef(new THREE.Vector3());
 
   useEffect(() => {
-    smoothedPosition.copy(camera.position);
     const body = playerState.bodyRef;
     if (body) {
-      const pos = body.translation();
-      smoothedPosition.set(pos.x, pos.y, pos.z);
+      const p = body.translation();
+      _smoothed.set(p.x, p.y, p.z);
+      prevPos.current.set(p.x, p.y, p.z);
     }
   }, []);
 
-  // Temp vectors for monitor/first-person modes
-  const monitorQuat = new THREE.Quaternion();
-  const monitorForward = new THREE.Vector3();
-
-  useFrame((_, delta) => {
+  useFrame((_, rawDelta) => {
     if (!camera) return;
+    const delta = Math.min(rawDelta, 0.05);
+    const mode = cameraStore.getState().mode;
 
-    // --- Blender monitoring cams & TPV/first-person: bypass chase rig ---
-    const camMode = cameraStore.getState().mode;
-    const enteredTpv = previousCameraMode.current !== CameraMode.TPV;
-    previousCameraMode.current = camMode;
-    if (camMode === CameraMode.MONITOR) {
+    if (mode === CameraMode.MONITOR) {
       const mon = cameraStore.getActiveMonitor();
       if (mon) {
         const targetPos = new THREE.Vector3().fromArray(mon.position);
         const targetQuat = new THREE.Quaternion().fromArray(mon.quaternion);
-        // Smooth lerp position + slerp rotation
         const t = 1 - Math.pow(0.001, delta * 2.2);
         camera.position.lerp(targetPos, t);
         camera.quaternion.slerp(targetQuat, t);
-        if (camera.isPerspectiveCamera && Number.isFinite(mon.fov)) {
-          camera.fov = THREE.MathUtils.lerp(camera.fov, mon.fov, t);
-          camera.updateProjectionMatrix();
-        }
         return;
       }
     }
-    if (camMode === CameraMode.FIRST_PERSON) {
-      const fpv = playerState.fpvEmpty;
-      if (fpv) {
-        fpv.updateMatrixWorld(true);
-        const basePos = new THREE.Vector3();
-        const baseQuat = new THREE.Quaternion();
-        fpv.getWorldPosition(basePos);
-        fpv.getWorldQuaternion(baseQuat);
 
-        const baseEuler = new THREE.Euler().setFromQuaternion(baseQuat, "YXZ");
-        const yaw = baseEuler.y + cameraState.yaw;
-        const pitch = THREE.MathUtils.clamp(baseEuler.x + cameraState.pitch, cameraState.minPitch, cameraState.maxPitch);
-
-        const lookDir = new THREE.Vector3(
-          -Math.sin(yaw) * Math.cos(pitch),
-          Math.sin(pitch),
-          -Math.cos(yaw) * Math.cos(pitch)
-        );
-
-        const lookAt = basePos.clone().add(lookDir);
-        camera.position.copy(basePos);
-        camera.lookAt(lookAt);
-        return;
-      }
-
-      if (!playerState.bodyRef) return;
+    if (mode === CameraMode.FIRST_PERSON) {
       const body = playerState.bodyRef;
+      if (!body) return;
       const p = body.translation();
-      const head = new THREE.Vector3(p.x, p.y + 1.65, p.z);
+      const head = new THREE.Vector3(p.x, p.y + 0.65, p.z);
       const yaw = cameraState.yaw;
-      const pitch = cameraState.pitch;
-      monitorForward.set(
+      const pitch = THREE.MathUtils.clamp(
+        cameraState.pitch,
+        cameraState.minPitch,
+        cameraState.maxPitch
+      );
+      const lookDir = new THREE.Vector3(
         -Math.sin(yaw) * Math.cos(pitch),
         Math.sin(pitch),
         -Math.cos(yaw) * Math.cos(pitch)
       );
-      const lookAt = head.clone().add(monitorForward);
       camera.position.copy(head);
-      camera.lookAt(lookAt);
+      camera.lookAt(head.clone().add(lookDir));
       return;
     }
-    if (camMode === CameraMode.TPV) {
-      const tpv = playerState.tpvEmpty;
-      if (tpv) {
-        tpv.updateMatrixWorld(true);
 
-        const body = playerState.bodyRef;
-        const basePos = new THREE.Vector3();
-        const baseQuat = new THREE.Quaternion();
-        tpv.getWorldPosition(basePos);
-        tpv.getWorldQuaternion(baseQuat);
-
-        const target = body
-          ? new THREE.Vector3(
-              body.translation().x,
-              body.translation().y + 1.5,
-              body.translation().z
-            )
-          : basePos.clone();
-
-        const baseEuler = new THREE.Euler().setFromQuaternion(baseQuat, "YXZ");
-        const yaw = baseEuler.y + cameraState.yaw;
-        const pitch = THREE.MathUtils.clamp(baseEuler.x + cameraState.pitch, cameraState.minPitch, cameraState.maxPitch);
-        const offset = new THREE.Vector3(
-          -Math.sin(yaw) * Math.cos(pitch) * cameraState.distance,
-          Math.sin(pitch) * cameraState.distance + cameraState.height,
-          -Math.cos(yaw) * Math.cos(pitch) * cameraState.distance
-        );
-
-        const desired = target.clone().add(offset);
-        const t = 1 - Math.pow(0.001, delta * 3.2);
-        camera.position.lerp(desired, t);
-        camera.lookAt(target.clone().add(new THREE.Vector3(0, 1.5, 0)));
-        camera.updateMatrixWorld();
-        return;
-      }
-    }
-
-    if (!playerState.bodyRef) {
+    const body = playerState.bodyRef;
+    if (!body) {
       camera.lookAt(0, 0, 0);
       return;
     }
-    const body = playerState.bodyRef;
 
-    const position = body.translation();
-    const playerPosition = new THREE.Vector3(
-      position.x,
-      position.y,
-      position.z
+    const p = body.translation();
+    // Rapier capsule centre is 0.9 m above the feet.
+    const feetY = p.y - 0.9;
+    _target.set(p.x, feetY + 1.45, p.z);
+
+    const yaw = cameraState.yaw;
+    const pitch = THREE.MathUtils.clamp(
+      cameraState.pitch,
+      cameraState.minPitch,
+      cameraState.maxPitch
     );
+    const dist = cameraState.distance;
 
-    // --- Velocity-based predictive lookahead ---
-    if (body.linvel) {
-      const lv = body.linvel();
-      playerVel.set(lv.x, lv.y, lv.z);
-    } else {
-      const dt = Math.max(delta, 0.001);
-      playerVel.subVectors(playerPosition, prevPlayerPos.current).multiplyScalar(1 / dt);
-    }
-    prevPlayerPos.current.copy(playerPosition);
+    _offset.set(
+      Math.sin(yaw) * Math.cos(pitch) * dist,
+      Math.sin(pitch) * dist + 0.15,
+      Math.cos(yaw) * Math.cos(pitch) * dist
+    );
+    _desired.copy(_target).add(_offset);
 
-    // Only horizontal movement for lookahead
-    playerVel.y = 0;
-
-    // Smooth the velocity to avoid jitter from physics stepping
-    velAccumulator.current.lerp(playerVel, 0.1);
-    const speed = velAccumulator.current.length();
-
-    // Apply predictive lookahead only when moving meaningfully
-    lookaheadOffset.set(0, 0, 0);
-    if (speed > 0.1 && speed < 12) {
-      const lookDir = new THREE.Vector3().copy(velAccumulator.current).normalize();
-      const lookaheadDist = Math.min(speed * cameraState.lookaheadFactor, cameraState.lookaheadMax);
-      lookaheadOffset.copy(lookDir).multiplyScalar(lookaheadDist);
-    }
-
-    const playerPosWithLookahead = playerPosition.clone().add(lookaheadOffset);
-
-    // --- Compute ideal camera position ---
-    const transform = computeCameraTransform(playerPosWithLookahead, cameraState);
-
-    desiredPosition.copy(transform.position);
-
-    // --- Collision detection (uses physics world from playerState) ---
-    const collisionAdjusted = resolveCameraCollision(
+    // Collision-aware boom.
+    const hit = resolveCameraCollision(
       { world: playerState.rapierWorld, rapier: playerState.rapier },
-      playerPosWithLookahead,
-      desiredPosition,
+      _target,
+      _desired,
       cameraState,
       body
     );
+    if (hit) _desired.copy(hit);
 
-    if (collisionAdjusted) {
-      desiredPosition.copy(collisionAdjusted);
+    if (_desired.y < feetY + cameraState.groundClearance) {
+      _desired.y = feetY + cameraState.groundClearance;
     }
 
-    // Ground safety: never dip below the player's feet
-    if (desiredPosition.y < playerPosition.y + cameraState.groundClearance) {
-      desiredPosition.y = playerPosition.y + cameraState.groundClearance;
-    }
-
-    // First valid frame: snap instead of swooping in from the world origin
     if (!initialized.current) {
       initialized.current = true;
-      smoothedPosition.copy(desiredPosition);
-      lookTarget.copy(transform.target);
+      _smoothed.copy(_desired);
+      _look.copy(_target);
     }
 
-    // --- GTA auto-center yaw behind velocity when mouse idle ---
-    const timeSinceMouse = performance.now() - (cameraState.lastMouseMove || 0);
-    if (timeSinceMouse > cameraState.autoCenterDelay && speed > 1.2) {
-      // camera forward is (-sin(yaw), -cos(yaw)); negate so yaw trails BEHIND velocity
-      const velYaw = Math.atan2(
-        -velAccumulator.current.x,
-        -velAccumulator.current.z
-      );
-      // shortest angle lerp
-      let yawDiff = velYaw - cameraState.yaw;
-      // normalize to -PI..PI
-      yawDiff = Math.atan2(Math.sin(yawDiff), Math.cos(yawDiff));
-      if (Math.abs(yawDiff) > 0.005) {
-        cameraState.yaw += yawDiff * cameraState.autoCenterSpeed * delta * 60;
-      }
+    // Velocity-based auto-centre behind movement.
+    const lv = body.linvel();
+    _vel.set(lv.x, 0, lv.z);
+    _velSmooth.lerp(_vel, 0.12);
+    const speed = _velSmooth.length();
+    const idleMs = performance.now() - (cameraState.lastMouseMove || 0);
+    if (idleMs > cameraState.autoCenterDelay && speed > 1.2) {
+      const desiredYaw = Math.atan2(-_velSmooth.x, -_velSmooth.z);
+      let diff = desiredYaw - cameraState.yaw;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      cameraState.yaw += diff * cameraState.autoCenterSpeed * delta * 60;
     }
 
-    // --- Momentum-based smoothing (GTA snappier, not Blender float) ---
-    const smoothFactor = 1 - Math.pow(1 - cameraState.momentum, delta * 60);
-    smoothedPosition.lerp(desiredPosition, smoothFactor);
+    // Exponential follow â€” framerate independent, no floaty lag.
+    const follow = 1 - Math.exp(-12 * delta);
+    _smoothed.lerp(_desired, follow);
 
-    // Follow guarantee: never let the player leave the frame — clamp lag
-    _followDelta.subVectors(smoothedPosition, desiredPosition);
-    if (
-      _followDelta.lengthSq() >
-      cameraState.maxFollowLag * cameraState.maxFollowLag
-    ) {
-      smoothedPosition
-        .copy(desiredPosition)
-        .addScaledVector(_followDelta.normalize(), cameraState.maxFollowLag);
+    // Hard cap on lag so the player never leaves the frame.
+    const lag = _smoothed.distanceTo(_desired);
+    if (lag > cameraState.maxFollowLag) {
+      _smoothed.copy(_desired);
     }
 
-    camera.position.copy(smoothedPosition);
-
-    // --- Smooth look-at target (faster than position, delta-scaled) ---
-    const lookFactor = 1 - Math.pow(1 - 0.22, delta * 60);
-    lookTarget.lerp(transform.target, lookFactor);
-
-    camera.lookAt(lookTarget);
+    camera.position.copy(_smoothed);
+    const look = 1 - Math.exp(-18 * delta);
+    _look.lerp(_target, look);
+    camera.lookAt(_look);
   });
 
   return null;
 }
+
+

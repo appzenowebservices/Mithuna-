@@ -143,6 +143,37 @@
   display: none;
 }
 
+.phone-company .cs-active {
+  max-width: 160px;
+  padding: 3px 7px 3px 4px;
+  border-radius: 10px;
+  font-size: 10px;
+  gap: 6px;
+}
+
+.phone-company .cs-logo {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 5px;
+}
+
+.phone-company .cs-refresh {
+  display: none;
+}
+
+/* The switcher sits at the bottom of the phone, so open the menu upward. */
+.phone-company .cs-menu {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  min-width: 190px;
+  max-width: 240px;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
 .phone-company .cs-select {
   max-width: 160px;
   font-size: 10px;

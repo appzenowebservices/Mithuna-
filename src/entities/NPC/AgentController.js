@@ -259,17 +259,17 @@ export function updateAgent(group, agentId, delta, driver, faceTarget = null) {
  */
 export function applyIntent(rt, kind, index = 0, place = {}) {
   if (!rt) return;
-  const { teamIndex = null, teamName = null } = place ?? {};
+  const { teamIndex = null, teamName = null, placeIndex = teamIndex, deskIndex = index } = place ?? {};
   rt.kind = kind;
 
   switch (kind) {
     case "GO_TO_DESK": {
-      const p = getTeamDeskPosition(teamIndex, index, teamName);
+      const p = getTeamDeskPosition(placeIndex, deskIndex, teamName);
       rt.autoWander = false;
-      rt.deskFacing = getTeamDeskFacing(teamIndex, teamName);
+      rt.deskFacing = getTeamDeskFacing(placeIndex, teamName, deskIndex);
       // LIFE: desk work now shows typing (sit_work base + type upper) when available
       const workState = "sit_type";
-      const doorway = getTeamDoorway(teamIndex, teamName);
+      const doorway = getTeamDoorway(placeIndex, teamName);
       if (doorway) {
         rt.viaPoint = p;
         setAgentTarget(rt, doorway.x, doorway.z, workState);

@@ -1,4 +1,4 @@
-// src/entities/Player/Player.jsx
+﻿// src/entities/Player/Player.jsx
 
 import { useCallback, useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -9,16 +9,10 @@ import { updatePlayer } from "./PlayerController";
 import { playerState } from "./playerState";
 import { PLAYER_CONFIG } from "./PlayerConfig";
 import { PlayerModel } from "./PlayerModel";
-import { PlayerSprite } from "./PlayerSprite";
 
+// The Tripo mesh faces +Z in its rest pose, so no extra offset is needed.
 const FORWARD_OFFSET = 0;
 const DEFAULT_SPAWN = [0, 3, 2];
-
-// The player is the 2D Nischal sprite by default; append ?model=glb to the URL
-// to use the original rigged GLB character instead.
-const USE_GLB =
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("model") === "glb";
 
 export function Player({ spawn = DEFAULT_SPAWN }) {
   const bodyRef = useRef();
@@ -38,6 +32,8 @@ export function Player({ spawn = DEFAULT_SPAWN }) {
   const handleModelRef = useCallback((group) => {
     modelRef.current = group;
     if (!group) return;
+    // Start with the character's back to the chase camera.
+    group.rotation.y = Math.PI;
     const tpv = group.getObjectByName("TPV-empty");
     const fpv = group.getObjectByName("FPV-empty");
     if (tpv) playerState.tpvEmpty = tpv;
@@ -49,7 +45,7 @@ export function Player({ spawn = DEFAULT_SPAWN }) {
 
     updatePlayer(bodyRef.current, camera, rapierWorld);
 
-    // Sitting lowers hips via bones, so use smaller offset to keep feet on chair seat
+    // Sitting uses a lower pivot so the bent-leg sit pose meets the seat.
     const offset = playerState.isSitting ? 1.15 : PLAYER_CONFIG.CAPSULE.MODEL_OFFSET_Y;
     modelRef.current.position.set(
       0,
@@ -70,11 +66,15 @@ export function Player({ spawn = DEFAULT_SPAWN }) {
       const targetRotation =
         Math.atan2(direction.x, direction.z) + FORWARD_OFFSET;
 
-      modelRef.current.rotation.y = THREE.MathUtils.lerp(
-        modelRef.current.rotation.y,
-        targetRotation,
-        delta * 12
-      );
+      // Wrap-aware damped turn; never overshoot (slow frames used to make the
+      // plain lerp oscillate and spin the model).
+      const turn = 1 - Math.exp(-12 * delta);
+      const diff =
+        THREE.MathUtils.euclideanModulo(
+          targetRotation - modelRef.current.rotation.y + Math.PI,
+          Math.PI * 2
+        ) - Math.PI;
+      modelRef.current.rotation.y += diff * turn;
     }
 
     modelRef.current.rotation.x = 0;
@@ -100,11 +100,7 @@ export function Player({ spawn = DEFAULT_SPAWN }) {
         ]}
       />
 
-      {USE_GLB ? (
-        <PlayerModel onRef={handleModelRef} />
-      ) : (
-        <PlayerSprite onRef={handleModelRef} />
-      )}
+      <PlayerModel onRef={handleModelRef} />
     </RigidBody>
   );
 }

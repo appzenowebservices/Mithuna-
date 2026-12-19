@@ -16,7 +16,7 @@ export function WorldAnimations() {
   const cfg = useMemo(() => getWorldAnimationConfig(world), [world]);
 
   // Keep hook order stable
-  const { animations, scene } = useGLTF(glb ?? "/models/worlds/office.glb");
+  const { animations, scene } = useGLTF(glb ?? "/models/worlds/office.glb?v=20261216b");
   const { actions } = useAnimations(animations, scene);
 
   useEffect(() => {

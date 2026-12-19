@@ -22,19 +22,19 @@ export const WORLDS = {
   lko_openworld: {
     id: "lko_openworld",
     name: "Office",
-    glb: "/models/worlds/office.glb",
-    spawn: [-2, 1.5, 2.7],
+    glb: "/models/worlds/office.glb?v=20261216b",
+    spawn: [-5.0, 1.5, 3.2],
     theme: "neon_night",
+    baked: false,
 
-    // Team rooms: agents sit at seats near each table.
-    // Each [x, z] = where the AGENT stands/sits (behind the table in glTF coords).
+    // Team rooms: agents sit at the 4 authored desk chairs baked into
+    // office.glb (one four-seat pod). Each entry is [x, z, facingY] in
+    // Three.js metres (Blender x, -y), read back from the saved Blender scene.
     teamAnchors: {
       zone_0: {
         desks: [
-          [-3.09, 3.63],   // behind table
-          [-3.79, 2.83],   // left of table
-          [-1.03, 2.58],   // behind table.001
-          [-0.33, 1.88],   // right of table.001
+          [-4.521, 2.837, 3.142], [-3.221, 2.837, 3.142],
+          [-4.521, 0.737, 0], [-3.221, 0.737, 0],
         ],
         facing: 0,
       },
@@ -136,8 +136,8 @@ export const THEMES = {
     rim: { intensity: 0.55, color: "#9fb4ff", position: [-50, 12, 40] },
   },
   neon_night: {
-    background: "#07080f",
-    fog: ["#101528", 24, 120],
+    background: "#120d0b",
+    fog: ["#1a1310", 24, 120],
     envPreset: "night",
     sky: { sunPosition: [-40, -6, -60], turbidity: 4, rayleigh: 0.4 },
     hemi: ["#3d4bff", "#0b0d1a", 0.35],
@@ -147,3 +147,5 @@ export const THEMES = {
     hdri: "/hdri/wrestling_gym_2k.hdr",
   },
 };
+
+

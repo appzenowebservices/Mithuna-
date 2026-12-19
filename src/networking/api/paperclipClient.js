@@ -80,6 +80,11 @@ export class PaperclipClient {
     });
   }
 
+  // ── Agent SOUL / nativity (conversation layer) ─────────
+  getAgentSoul(agentId) {
+    return request(`/agents/${agentId}/soul`);
+  }
+
   // ── buddhi / Hindsight memory (read-only) ──────────────
   getAgentMemory(agentId) {
     return request(`/agents/${agentId}/memory/hindsight`);
@@ -171,6 +176,17 @@ export class PaperclipClient {
     return request(`/companies/${companyId}/issues${params}`);
   }
 
+  listInboxIssues(companyId) {
+    const params = new URLSearchParams({
+      status: "backlog,todo,in_progress,in_review,blocked,done",
+      touchedByUserId: "me",
+      inboxArchivedByUserId: "me",
+      includeRoutineExecutions: "true",
+      limit: "200",
+    });
+    return request(`/companies/${companyId}/issues?${params.toString()}`);
+  }
+
   createIssue(companyId, data) {
     return request(`/companies/${companyId}/issues`, {
       method: "POST",
@@ -190,19 +206,38 @@ export class PaperclipClient {
   }
 
   // ── Issue comments ─────────────────────────────────────
-  listIssueComments(issueId, params = {}) {
-    const qs = new URLSearchParams();
+  listIssueComments(issueId, params = {}) {    const qs = new URLSearchParams();
     if (params.order) qs.set("order", params.order);
     if (params.limit) qs.set("limit", String(params.limit));
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return request(`/issues/${issueId}/comments${suffix}`);
   }
 
-  postIssueComment(issueId, body) {
+  postIssueComment(issueId, body, options = {}) {
     return request(`/issues/${issueId}/comments`, {
       method: "POST",
-      body: JSON.stringify({ body }),
+      body: JSON.stringify({
+        body,
+        ...(options.suppressWake ? { suppressWake: true } : {}),
+      }),
     });
+  }
+
+  // ── Issue artifacts (documents / work products / attachments) ─
+  listIssueWorkProducts(issueId) {
+    return request(`/issues/${issueId}/work-products`);
+  }
+
+  listIssueDocuments(issueId) {
+    return request(`/issues/${issueId}/documents`);
+  }
+
+  getIssueDocument(issueId, key) {
+    return request(`/issues/${issueId}/documents/${encodeURIComponent(key)}`);
+  }
+
+  listIssueAttachments(issueId) {
+    return request(`/issues/${issueId}/attachments`);
   }
 
   // ── Issue thread interactions (agent questions → board) ─
@@ -214,6 +249,13 @@ export class PaperclipClient {
     return request(`/issues/${issueId}/interactions/${interactionId}/respond`, {
       method: "POST",
       body: JSON.stringify({ answers, summaryMarkdown: summaryMarkdown ?? null }),
+    });
+  }
+
+  acceptIssueInteraction(issueId, interactionId, data = {}) {
+    return request(`/issues/${issueId}/interactions/${interactionId}/accept`, {
+      method: "POST",
+      body: JSON.stringify(data),
     });
   }
 
@@ -314,13 +356,14 @@ export class PaperclipClient {
   }
 
   // ── Agent actions ──────────────────────────────────────
-  wakeAgent(agentId, reason) {
+  wakeAgent(agentId, reason, payload = null) {
     return request(`/agents/${agentId}/wakeup`, {
       method: "POST",
       body: JSON.stringify({
         source: "on_demand",
         triggerDetail: "manual",
         reason: reason ?? "Woken from the Mithuna board",
+        payload,
       }),
     });
   }

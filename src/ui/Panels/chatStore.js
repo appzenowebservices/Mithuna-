@@ -14,7 +14,7 @@ const initialState = {
   activeAgentId: null,
   activeAgentName: null,
   conversations: {},
-  activeTab: "chat",
+  activeTab: "board",
 };
 
 let state = { ...initialState };
@@ -47,6 +47,7 @@ export const chatStore = {
       ...state,
       activeAgentId: agentId,
       activeAgentName: agentName,
+      activeTab: "chat",
       conversations: { ...state.conversations },
     };
     emit();

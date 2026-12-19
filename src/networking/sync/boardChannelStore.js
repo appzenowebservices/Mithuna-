@@ -205,6 +205,16 @@ async function respondToInteraction(issueId, interactionId, answers, summaryMark
   return result;
 }
 
+async function acceptInteraction(issueId, interactionId, data = {}) {
+  const result = await paperclipClient.acceptIssueInteraction(
+    issueId,
+    interactionId,
+    data
+  );
+  await refreshBoardChannel();
+  return result;
+}
+
 async function rejectInteraction(issueId, interactionId, reason) {
   const result = await paperclipClient.rejectIssueInteraction(
     issueId,
@@ -228,6 +238,7 @@ const actions = {
   refresh: refreshBoardChannel,
   decideApproval,
   respondToInteraction,
+  acceptInteraction,
   rejectInteraction,
   dismissInboxItem,
 };

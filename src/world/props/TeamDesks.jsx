@@ -38,9 +38,15 @@ export function TeamDesks() {
     const out = [];
     for (const [key, anchor] of Object.entries(anchors)) {
       if (!anchor || anchor.desksVisible === false) continue;
-      (anchor.desks ?? []).forEach(([x, z], i) => {
+      (anchor.desks ?? []).forEach(([x, z, seatFacing], i) => {
         if (!Number.isFinite(x) || !Number.isFinite(z)) return;
-        out.push({ key: `${key}:${i}`, x, z, facing: anchor.facing ?? 0 });
+        out.push({
+          key: `${key}:${i}`,
+          x,
+          z,
+          facing:
+            typeof seatFacing === "number" ? seatFacing : (anchor.facing ?? 0),
+        });
       });
     }
     return out;

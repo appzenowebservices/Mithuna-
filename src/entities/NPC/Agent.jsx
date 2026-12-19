@@ -1,4 +1,4 @@
-// src/entities/NPC/Agent.jsx
+﻿// src/entities/NPC/Agent.jsx
 //
 // An AI agent rendered as Hari, the layered avatar, driven by the deterministic
 // CharacterStateMachine for movement + the speech runtime for blink/viseme
@@ -18,7 +18,7 @@ import { chatStore, useChatStore } from "../../ui/Panels/chatStore";
 import { uiActionStore } from "../../ui/Panels/uiActionStore";
 import { useLiveStore } from "../../services/live/liveStore";
 import { startLiveCall } from "../../services/live/liveSession";
-import { getTeamIdleSpot } from "../../world/layout/poiLayout";
+import { getTeamDeskPosition } from "../../world/layout/poiLayout";
 import { HariAgent } from "./HariAgent";
 
 const STATUS_COLOR = {
@@ -32,11 +32,14 @@ const STATUS_COLOR = {
 };
 
 function spawnPosition(node) {
-  // Team rooms first: when the active world anchors this agent's team to a
-  // building, spawn at that room's idle spot / first desk so new hires
-  // materialize where they work.
-  if (node.teamIndex != null || node.teamName) {
-    const spot = getTeamIdleSpot(node.teamIndex, node.teamName);
+  // Each agent has its own authored seat in the office bullpen. Every team
+  // shares zone_0's desk list so nobody spawns outside the room.
+  if (node.placeIndex != null || node.teamIndex != null) {
+    const spot = getTeamDeskPosition(
+      node.placeIndex ?? node.teamIndex,
+      node.deskIndex ?? node.index,
+      node.teamName
+    );
     if (spot) return [spot.x, 0, spot.z];
   }
   // Otherwise ring them 14-26m out around the player spawn (x=0, z=2).
@@ -51,7 +54,7 @@ function spawnPosition(node) {
   ];
 }
 
-export function Agent({ node }) {
+export function Agent({ node, showTag = true }) {
   const group = useRef();
   const runtimeRef = useRef(getAgentRuntime(node.id));
   const [micOpen, setMicOpen] = useState(false);
@@ -99,8 +102,10 @@ export function Agent({ node }) {
     applyIntent(runtimeRef.current, intentKind, node.index, {
       teamIndex: node.teamIndex ?? null,
       teamName: node.teamName ?? null,
+      placeIndex: node.placeIndex ?? node.teamIndex ?? null,
+      deskIndex: node.deskIndex ?? node.index,
     });
-  }, [intentKind, node.index, node.id, node.teamIndex, node.teamName]);
+  }, [intentKind, node.index, node.id, node.teamIndex, node.teamName, node.placeIndex, node.deskIndex]);
 
   useFrame((_, delta) => {
     const rt = runtimeRef.current;
@@ -118,7 +123,7 @@ export function Agent({ node }) {
     }
 
     // LIVE call: silence ambient speech and drive the character's body from the
-    // call phase — talk while the agent's voice plays, listen while the user
+    // call phase â€” talk while the agent's voice plays, listen while the user
     // speaks. The talk/listen states also disable free wander (see
     // AgentController.update), so the character holds still during a call.
     if (inCall) {
@@ -183,14 +188,16 @@ export function Agent({ node }) {
 
       {/* Status ring */}
       <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.42, 0.54, 28]} />
+        <ringGeometry args={[0.32, 0.42, 24]} />
         <meshBasicMaterial color={effectiveColor} />
       </mesh>
 
+      {showTag ? (
       <Html
-        position={[0, 1.95, 0]}
+        position={[0, 1.78, 0]}
         center
-        distanceFactor={12}
+        distanceFactor={5}
+        zIndexRange={[8, 0]}
         style={{ pointerEvents: "auto" }}
       >        <div
           className="agent-tag ui-interactive"
@@ -200,6 +207,13 @@ export function Agent({ node }) {
             setMicOpen((v) => !v);
           }}
         >
+          {node.avatarUrl || node.companyLogo ? (
+            <img
+              className="agent-tag-logo"
+              src={node.avatarUrl ?? node.companyLogo}
+              alt=""
+            />
+          ) : null}
           {node.teamIndex != null && (
             <span className="agent-tag-team" style={{ background: node.teamColor ?? node.color }} />
           )}
@@ -207,6 +221,9 @@ export function Agent({ node }) {
             {node.name}
             {isOffline ? " (offline)" : ""}
           </span>
+          {node.teamName ? (
+            <span className="agent-tag-teamname">{node.teamName}</span>
+          ) : null}
           {inCall && <span className="agent-tag-live">LIVE</span>}
           {micOpen && (
             <>
@@ -264,7 +281,7 @@ export function Agent({ node }) {
               <button
                 type="button"
                 className="agent-tag-live-btn agent-tag-wake"
-                title={waking ? `Waking ${node.name}…` : `Wake ${node.name} up`}
+                title={waking ? `Waking ${node.name}â€¦` : `Wake ${node.name} up`}
                 disabled={waking}
                 onClick={async (e) => {
                   e.stopPropagation();
@@ -279,7 +296,7 @@ export function Agent({ node }) {
                   }
                 }}
               >
-                ⚡
+                âš¡
               </button>
               {runProgress && (
                 <button
@@ -292,26 +309,31 @@ export function Agent({ node }) {
                     setMicOpen(false);
                   }}
                 >
-                  ▶
+                  â–¶
                 </button>
               )}
             </>
           )}
         </div>
       </Html>
+      ) : null}
 
       {/* Live work bubble: current run phase/message straight from the WS */}
-      {runProgress && !inCall && (
-        <Html position={[0, 2.45, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
+      {runProgress && showTag && !inCall && (
+        <Html position={[0, 1.98, 0]} center distanceFactor={7} zIndexRange={[7, 0]} style={{ pointerEvents: "none" }}>
           <div
             className="agent-bubble"
             title={runProgress.message ?? ""}
             onClick={() => uiActionStore.openTranscript(node.id, node.name)}
           >
-            {runProgress.message || runProgress.phase || "working…"}
+            {runProgress.message || runProgress.phase || "workingâ€¦"}
           </div>
         </Html>
       )}
     </group>
   );
 }
+
+
+
+

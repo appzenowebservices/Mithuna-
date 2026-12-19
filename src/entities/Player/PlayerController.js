@@ -17,6 +17,15 @@ import { PLAYER_CONFIG } from "./PlayerConfig";
 export function updatePlayer(body, camera, rapierWorld) {
   if (!body) return;
 
+  // A stand/sit transition is playing: hold position so the feet don't slide.
+  if (playerState.animationLock) {
+    playerState.moveDirection = { x: 0, z: 0 };
+    const vel = body.linvel();
+    body.setLinvel({ x: 0, y: vel.y, z: 0 }, true);
+    playerState.animationState = playerState.isSitting ? "sit" : "idle";
+    return;
+  }
+
   // Sitting locks movement and forces sit animation
   if (playerState.isSitting) {
     playerState.moveDirection = { x: 0, z: 0 };

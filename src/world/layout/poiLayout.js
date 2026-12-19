@@ -114,8 +114,17 @@ export function getTeamIdleSpot(zoneIndex, teamName = null) {
  * Y-rotation (radians) an agent should face while seated at this team's
  * desks — matches the auto desk props' orientation. Null when unauthored.
  */
-export function getTeamDeskFacing(zoneIndex, teamName = null) {
+export function getTeamDeskFacing(zoneIndex, teamName = null, deskIndex = null) {
   const anchor = getTeamAnchor(zoneIndex, teamName);
-  if (!anchor || typeof anchor.facing !== "number") return null;
+  if (!anchor) return null;
+  if (
+    Number.isFinite(deskIndex) &&
+    Array.isArray(anchor.desks) &&
+    anchor.desks.length > 0
+  ) {
+    const desk = anchor.desks[deskIndex % anchor.desks.length];
+    if (Array.isArray(desk) && typeof desk[2] === "number") return desk[2];
+  }
+  if (typeof anchor.facing !== "number") return null;
   return anchor.facing;
 }

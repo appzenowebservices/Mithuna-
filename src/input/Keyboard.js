@@ -1,7 +1,21 @@
 const keys = new Set();
 
+function isTypingTarget(target) {
+  if (!target || typeof target !== "object") return false;
+  const tag = target.tagName;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    target.isContentEditable === true
+  );
+}
+
 if (typeof window !== "undefined") {
   window.addEventListener("keydown", (e) => {
+    // Never steal keys while the user is typing in a field.
+    if (isTypingTarget(e.target)) return;
+
     keys.add(e.key.toLowerCase());
 
     if (e.key === " ") {

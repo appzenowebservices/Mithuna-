@@ -1,7 +1,10 @@
-import { useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { usePaperclipStore } from "../../networking/sync/paperclipStore";
 import { paperclipClient } from "../../networking/api/paperclipClient";
 import { ConnectionBadge } from "../ConnectionBadge";
+import { agentAvatarUrl } from "../../entities/NPC/agentAvatar";
+import { IconBrain, IconChat } from "../icons";
+import { chatStore } from "./chatStore";
 
 const STATUS_DOT = {
   idle: "#2f8f63",
@@ -35,8 +38,8 @@ function MemoryDrawer({ state }) {
           <span className="agent-memory-state">recalling</span>
         </div>
         <div className="agent-memory-empty">
-          <div className="agent-memory-empty-title">Recalling memories…</div>
-          <div className="agent-memory-empty-copy">Checking this agent’s Hindsight bank.</div>
+          <div className="agent-memory-empty-title">Recalling memories...</div>
+          <div className="agent-memory-empty-copy">Checking this agent's Hindsight bank.</div>
         </div>
       </div>
     );
@@ -53,9 +56,9 @@ function MemoryDrawer({ state }) {
           <span className="agent-memory-state">offline</span>
         </div>
         <div className="agent-memory-empty" title={state.error}>
-          <div className="agent-memory-empty-title">Hindsight isn’t reachable</div>
+          <div className="agent-memory-empty-title">Hindsight isn't reachable</div>
           <div className="agent-memory-empty-copy">
-            The memory service didn’t answer. The agent can still work; retry when it’s back.
+            The memory service didn't answer. The agent can still work; retry when it's back.
           </div>
         </div>
       </div>
@@ -66,7 +69,7 @@ function MemoryDrawer({ state }) {
   const items = memories?.items ?? [];
   const bank = state.data?.bank ?? "";
   const shortBank =
-    bank.length > 34 ? `${bank.slice(0, 20)}…${bank.slice(-8)}` : bank;
+    bank.length > 34 ? `${bank.slice(0, 20)}...${bank.slice(-8)}` : bank;
 
   return (
     <div className="agent-memory">
@@ -110,7 +113,7 @@ function MemoryDrawer({ state }) {
         <div className="agent-memory-empty">
           <div className="agent-memory-empty-title">No retained memories yet</div>
           <div className="agent-memory-empty-copy">
-            This agent hasn’t written to its Hindsight bank.
+            This agent hasn't written to its Hindsight bank.
           </div>
         </div>
       ) : null}
@@ -118,17 +121,13 @@ function MemoryDrawer({ state }) {
   );
 }
 
-function AgentRow({ agent, expanded, memory, onToggle }) {
+function AgentRow({ agent, expanded, memory, onToggleMemory, onOpenChat }) {
   const color =
     typeof agent.adapterConfig?.color === "string"
       ? agent.adapterConfig.color
       : "#c9b8ff";
   const dot = STATUS_DOT[agent.status] || STATUS_DOT.idle;
-  const face =
-    agent.adapterConfig?.avatarUrl ??
-    agent.adapterConfig?.metadata?.avatarUrl ??
-    agent.metadata?.avatarUrl ??
-    "/avatar/hari/face.png";
+  const face = agentAvatarUrl(agent) ?? "/avatar/hari/face.png";
   const [faceFailed, setFaceFailed] = useState(false);
   const initial = agent.name.charAt(0).toUpperCase();
 
@@ -136,13 +135,14 @@ function AgentRow({ agent, expanded, memory, onToggle }) {
     <>
       <div
         className={`agent-row${expanded ? " expanded" : ""}`}
-        onClick={onToggle}
+        onClick={onOpenChat}
         role="button"
         tabIndex={0}
+        title={`Chat with ${agent.name}`}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            onToggle();
+            onOpenChat();
           }
         }}
       >
@@ -170,9 +170,31 @@ function AgentRow({ agent, expanded, memory, onToggle }) {
             {agent.role} · {agent.title}
           </span>
         </div>
-        <span className="agent-status" style={{ color: dot }} title={agent.status}>
-          ●
-        </span>
+        <button
+          type="button"
+          className="agent-chat-trigger"
+          title={`Chat with ${agent.name}`}
+          aria-label={`Chat with ${agent.name}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenChat();
+          }}
+        >
+          <IconChat size={13} />
+        </button>
+        <button
+          type="button"
+          className={`agent-memory-trigger${expanded ? " on" : ""}`}
+          title="Buddhi // hindsight memory"
+          aria-label={`Show ${agent.name} memory`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleMemory();
+          }}
+        >
+          <IconBrain size={13} />
+        </button>
+        <span className="agent-status" style={{ background: dot }} title={agent.status} />
       </div>
       {expanded && <MemoryDrawer state={memory} />}
     </>
@@ -183,10 +205,50 @@ export function AgentsPanel() {
   const connected = usePaperclipStore((s) => s.connected);
   const company = usePaperclipStore((s) => s.company);
   const agents = usePaperclipStore((s) => s.agents);
+  const teams = usePaperclipStore((s) => s.teams);
   const project = usePaperclipStore((s) => s.project);
   const issues = usePaperclipStore((s) => s.issues);
+  const fetchTeams = usePaperclipStore((s) => s.fetchTeams);
   const [openAgentId, setOpenAgentId] = useState(null);
   const [memoryByAgent, setMemoryByAgent] = useState({});
+
+  // A company switch can race the REST sync; retry the team list once so the
+  // directory never falls back to "Unassigned" for a company that has teams.
+  useEffect(() => {
+    if (!connected || agents.length === 0 || teams.length > 0) return undefined;
+    const timer = setTimeout(() => {
+      void fetchTeams();
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [connected, agents.length, teams.length, fetchTeams]);
+
+  // Group agents by Paperclip team. Empty teams are kept so the panel mirrors
+  // the company structure instead of silently hiding them.
+  const groups = useMemo(() => {
+    const byTeamId = new Map(teams.map((team) => [team.id, team]));
+    const buckets = new Map();
+
+    for (const agent of agents) {
+      const key = agent.teamId ?? "unassigned";
+      if (!buckets.has(key)) {
+        buckets.set(key, {
+          key,
+          team: byTeamId.get(key) ?? null,
+          agents: [],
+        });
+      }
+      buckets.get(key).agents.push(agent);
+    }
+
+    const ordered = teams.map(
+      (team) =>
+        buckets.get(team.id) ?? { key: team.id, team, agents: [] }
+    );
+    for (const bucket of buckets.values()) {
+      if (!bucket.team) ordered.push(bucket);
+    }
+    return ordered;
+  }, [agents, teams]);
 
   const toggleAgent = async (agentId) => {
     if (openAgentId === agentId) {
@@ -207,17 +269,21 @@ export function AgentsPanel() {
   return (
     <section className="panel">
       <div className="panel-title">
-        <span>Paperclip // Agents</span>
+        <span>Paperclip // Floor Directory</span>
         <ConnectionBadge />
       </div>
 
       <div className="vital">
         <span>COMPANY</span>
-        <b className={connected ? "ok" : ""}>{company ? company.name : "—"}</b>
+        <b className={connected ? "ok" : ""}>{company ? company.name : "-"}</b>
       </div>
       <div className="vital">
         <span>PROJECT</span>
-        <b>{project ? project.name : "—"}</b>
+        <b>{project ? project.name : "-"}</b>
+      </div>
+      <div className="vital">
+        <span>SUITES</span>
+        <b>{teams.length}</b>
       </div>
       <div className="vital">
         <span>AGENTS</span>
@@ -232,16 +298,36 @@ export function AgentsPanel() {
         {agents.length === 0 && (
           <div className="panel-empty">no agents linked</div>
         )}
-        {agents.map((agent) => (
-          <AgentRow
-            key={agent.id}
-            agent={agent}
-            expanded={openAgentId === agent.id}
-            memory={memoryByAgent[agent.id]}
-            onToggle={() => toggleAgent(agent.id)}
-          />
+        {groups.map(({ key, team, agents: teamAgents }) => (
+          <div className="agent-team-group" key={key}>
+            <div className="agent-team-head">
+              <span
+                className="agent-team-swatch"
+                style={{ background: team?.color ?? "#c9b8ff" }}
+              />
+              <span className="agent-team-name">
+                {team?.name ?? (key === "unassigned" ? "Unassigned" : "Team")}
+              </span>
+              <span className="agent-team-count">{teamAgents.length}</span>
+            </div>
+            {teamAgents.length === 0 ? (
+              <div className="panel-empty">no agents</div>
+            ) : (
+              teamAgents.map((agent) => (
+                <AgentRow
+                  key={agent.id}
+                  agent={agent}
+                  expanded={openAgentId === agent.id}
+                  memory={memoryByAgent[agent.id]}
+                  onToggleMemory={() => toggleAgent(agent.id)}
+                  onOpenChat={() => chatStore.openChat(agent.id, agent.name)}
+                />
+              ))
+            )}
+          </div>
         ))}
       </div>
     </section>
   );
 }
+

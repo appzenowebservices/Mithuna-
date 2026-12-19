@@ -69,4 +69,4 @@ function PhotoFrameInner({ scene, url }) {
   return null;
 }
 
-useGLTF.preload("/models/worlds/office.glb");
+useGLTF.preload("/models/worlds/office.glb?v=20261216b");

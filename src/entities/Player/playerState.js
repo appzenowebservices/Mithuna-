@@ -1,4 +1,4 @@
-export const playerState = {
+﻿export const playerState = {
   bodyRef: null,
   actions: null,
   mixer: null,
@@ -12,6 +12,9 @@ export const playerState = {
 
   // Sitting test (Quick Actions SIT)
   isSitting: false,
+
+  // Blocks locomotion while a stand/sit transition clip plays
+  animationLock: false,
 
   // Camera empties from player.glb authored in Blender
   tpvEmpty: null,

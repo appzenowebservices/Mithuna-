@@ -6,7 +6,7 @@ import { ActionButton } from "./Mobile/ActionButton";
 import { AgentsPanel } from "./Panels/AgentsPanel";
 import { IssuesPanel } from "./Panels/IssuesPanel";
 import { ChatPanel } from "./Panels/ChatPanel";
-import { BoardChannelPanel } from "./Panels/BoardChannelPanel";
+import { InboxPanel } from "./Panels/InboxPanel";
 import { RunTranscriptPanel } from "./Panels/RunTranscriptPanel";
 import { CompanySwitcher } from "./Panels/CompanySwitcher";
 import { ConnectionBadge } from "./ConnectionBadge";
@@ -16,7 +16,8 @@ import { usePaperclipStore } from "../networking/sync/paperclipStore";
 import { useBoardChannelStore } from "../networking/sync/boardChannelStore";
 import { useLiveStore } from "../services/live/liveStore";
 import { startLiveCall, stopLiveCall } from "../services/live/liveSession";
-import { playerState } from "../entities/Player/playerState";
+import { chatStore, useChatStore } from "./Panels/chatStore";
+import { IconChevronLeft, IconDot, IconMenu } from "./icons";
 
 function FpsCounter() {
   const [fps, setFps] = useState(0);
@@ -120,7 +121,7 @@ function ActivityTicker() {
       <section className="panel">
         <div className="panel-title">
           <span>System Log</span>
-          <span className="title-dot">▤</span>
+          <span className="title-dot"><IconDot size={10} /></span>
         </div>
         <div className="log">
           <span className="ln ok">&gt; boot sequence complete</span>
@@ -137,7 +138,7 @@ function ActivityTicker() {
     <section className="panel">
       <div className="panel-title">
         <span>Company Feed</span>
-        <span className="title-dot">▤</span>
+        <span className="title-dot"><IconDot size={10} /></span>
       </div>
       <div className="log">
         {activity.slice(0, 9).map((entry) => {
@@ -160,42 +161,10 @@ function ActivityTicker() {
 
 export function DesktopLayout({ children }) {
   const { requestSignOut } = useAuth();
-  const [isSitting, setIsSitting] = useState(playerState.isSitting);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("board"); // board | agents | chat | activity
-
-  // keep button in sync if sitting is toggled elsewhere (e.g. future chair click)
-  useEffect(() => {
-    const id = setInterval(() => {
-      if (isSitting !== playerState.isSitting) setIsSitting(playerState.isSitting);
-    }, 200);
-    return () => clearInterval(id);
-  }, [isSitting]);
-
-  const toggleSit = () => {
-    const body = playerState.bodyRef;
-    if (!body) return;
-    if (playerState.isSitting) {
-      playerState.isSitting = false;
-      setIsSitting(false);
-      const p = body.translation();
-      // stand up slightly behind chair so you don't spawn inside it
-      body.setTranslation({ x: p.x, y: p.y, z: p.z + 0.8 }, true);
-      body.setLinvel({ x: 0, y: 2, z: 0 }, true);
-      body.wakeUp?.();
-    } else {
-      // Chair at [10.109, -1.86] from registry teamAnchors
-      // Lift a bit so the sit pose (hips lowered) still sits on the seat
-      const p = body.translation();
-      body.setTranslation({ x: 10.109, y: p.y + 0.7, z: -1.86 }, true);
-      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
-      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      body.resetForces?.(true);
-      body.wakeUp?.();
-      playerState.isSitting = true;
-      setIsSitting(true);
-    }
-  };
+  const activeTab = useChatStore((s) => s.activeTab); // board | agents | chat | activity
+  const [boardView, setBoardView] = useState("inbox"); // inbox | issues
+  const issueCount = usePaperclipStore((s) => s.issues.length);
 
   return (
     <div className={`desktop ${drawerOpen ? "drawer-open" : "drawer-closed"}`}>
@@ -208,7 +177,7 @@ export function DesktopLayout({ children }) {
             title={drawerOpen ? "Collapse command drawer" : "Expand command drawer"}
             aria-expanded={drawerOpen}
           >
-            {drawerOpen ? "⟨⟩" : "⟨⟩"}
+            <span className="dt-toggle-icon" aria-hidden="true"><IconMenu size={14} /></span>
             <span className="dt-toggle-label">{drawerOpen ? "HIDE" : "COMMAND"}</span>
           </button>
           <span className="dt-brand">MITHUNA // SIMULATION CONSOLE</span>
@@ -229,7 +198,7 @@ export function DesktopLayout({ children }) {
       </header>
 
       <div className="desktop-body">
-        {/* 3D simulation viewport — full edge-to-edge centerpiece */}
+        {/* 3D simulation viewport â€” full edge-to-edge centerpiece */}
         <main className="viewpanel">
           {children}
           <SimHud />
@@ -252,7 +221,7 @@ export function DesktopLayout({ children }) {
                 type="button"
                 className={`rail-tab ${activeTab === id ? "on" : ""} ui-interactive`}
                 onClick={() => {
-                  setActiveTab(id);
+                  chatStore.setTab(id);
                   if (!drawerOpen) setDrawerOpen(true);
                 }}
               >
@@ -264,9 +233,27 @@ export function DesktopLayout({ children }) {
           <div className="rail-content">
             {activeTab === "board" && (
               <>
-                <BoardChannelPanel />
-                <RunTranscriptPanel />
-                <IssuesPanel />
+                <div className="rail-subtabs">
+                  <button
+                    type="button"
+                    className={`rail-subtab ${boardView === "inbox" ? "on" : ""}`}
+                    onClick={() => setBoardView("inbox")}
+                  >
+                    INBOX
+                  </button>
+                  <button
+                    type="button"
+                    className={`rail-subtab ${boardView === "issues" ? "on" : ""}`}
+                    onClick={() => setBoardView("issues")}
+                  >
+                    TASKS <span className="rail-subtab-count">{issueCount}</span>
+                  </button>
+                </div>
+                {boardView === "issues" ? (
+                  <IssuesPanel />
+                ) : (
+                  <InboxPanel />
+                )}
               </>
             )}
             {activeTab === "agents" && <AgentsPanel />}
@@ -276,7 +263,7 @@ export function DesktopLayout({ children }) {
                 <section className="panel">
                   <div className="panel-title">
                     <span>Quick Actions</span>
-                    <span className="title-dot">⚡</span>
+                    <span className="title-dot"><IconDot size={10} /></span>
                   </div>
                   <div className="qa-grid">
                     <div className="qa-item">
@@ -287,24 +274,9 @@ export function DesktopLayout({ children }) {
                       <ActionButton label="JUMP" keyLabel=" " className="act-jump" />
                       <span className="key-hint">SPACE</span>
                     </div>
-                    <div className="qa-item">
-                      <button
-                        type="button"
-                        className="act-btn ui-interactive"
-                        style={{
-                          background: isSitting
-                            ? "var(--accent)"
-                            : "var(--brand-primary)",
-                          color: isSitting ? "var(--secondary)" : "var(--text)",
-                        }}
-                        onClick={toggleSit}
-                      >
-                        {isSitting ? "STAND" : "SIT"}
-                      </button>
-                      <span className="key-hint">{isSitting ? "SIT" : "CHAIR"}</span>
-                    </div>
                   </div>
                 </section>
+                <RunTranscriptPanel />
                 <ActivityTicker />
               </>
             )}
@@ -319,10 +291,11 @@ export function DesktopLayout({ children }) {
             onClick={() => setDrawerOpen(true)}
             title="Open command drawer"
           >
-            ‹
+            <IconChevronLeft size={14} />
           </button>
         )}
       </div>
     </div>
   );
 }
+

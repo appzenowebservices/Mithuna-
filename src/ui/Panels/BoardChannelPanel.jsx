@@ -73,10 +73,13 @@ function ApprovalCard({ approval }) {
 
 function InteractionCard({ item }) {
   const [answers, setAnswers] = useState({});
+  const [selectedOptionIds, setSelectedOptionIds] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const interaction = item.interaction;
   const payload = interaction.payload ?? {};
   const questions = Array.isArray(payload.questions) ? payload.questions : [];
+  const checkboxOptions = Array.isArray(payload.options) ? payload.options : [];
 
   const toggleOption = (questionId, optionId, selectionMode) => {
     setAnswers((prev) => {
@@ -102,18 +105,30 @@ function InteractionCard({ item }) {
 
   const respond = async () => {
     setBusy(true);
+    setError("");
     try {
-      const payloadAnswers = questions.map((q) => ({
-        questionId: q.id,
-        optionIds: answers[q.id]?.optionIds ?? [],
-        otherText: answers[q.id]?.otherText || null,
-      }));
-      await boardChannelStore.respondToInteraction(
-        item.issueId,
-        interaction.id,
-        payloadAnswers,
-        "Answered from the Mithuna board"
-      );
+      if (interaction.kind === "ask_user_questions") {
+        const payloadAnswers = questions.map((q) => ({
+          questionId: q.id,
+          optionIds: answers[q.id]?.optionIds ?? [],
+          otherText: answers[q.id]?.otherText || null,
+        }));
+        await boardChannelStore.respondToInteraction(
+          item.issueId,
+          interaction.id,
+          payloadAnswers,
+          "Answered from the Mithuna board"
+        );
+      } else if (interaction.kind === "request_checkbox_confirmation") {
+        await boardChannelStore.acceptInteraction(item.issueId, interaction.id, {
+          selectedOptionIds,
+        });
+      } else {
+        // request_confirmation / suggest_tasks are accepted, not answered.
+        await boardChannelStore.acceptInteraction(item.issueId, interaction.id, {});
+      }
+    } catch (err) {
+      setError(err?.message || "The action did not reach Paperclip.");
     } finally {
       setBusy(false);
     }
@@ -121,12 +136,15 @@ function InteractionCard({ item }) {
 
   const reject = async () => {
     setBusy(true);
+    setError("");
     try {
       await boardChannelStore.rejectInteraction(
         item.issueId,
         interaction.id,
         "Declined from the Mithuna board"
       );
+    } catch (err) {
+      setError(err?.message || "The decline did not reach Paperclip.");
     } finally {
       setBusy(false);
     }
@@ -134,6 +152,11 @@ function InteractionCard({ item }) {
 
   const label =
     INTERACTION_LABEL[interaction.kind] ?? String(interaction.kind ?? "ASK").toUpperCase();
+  const acceptLabel =
+    interaction.kind === "ask_user_questions"
+      ? "RESPOND"
+      : payload.acceptLabel || "CONFIRM";
+  const rejectLabel = payload.rejectLabel || "DECLINE";
 
   return (
     <div className="bc-card bc-interaction">
@@ -169,18 +192,53 @@ function InteractionCard({ item }) {
         </div>
       ))}
 
-      {questions.length === 0 && (
-        <div className="bc-question-prompt">{payload.message ?? "The agent needs your input."}</div>
+      {checkboxOptions.length > 0 && (
+        <div className="bc-options">
+          {checkboxOptions.map((opt) => {
+            const selected = selectedOptionIds.includes(opt.id);
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                className={`bc-opt ${selected ? "bc-opt-on" : ""}`}
+                onClick={() =>
+                  setSelectedOptionIds((prev) =>
+                    selected
+                      ? prev.filter((id) => id !== opt.id)
+                      : [...prev, opt.id]
+                  )
+                }
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
       )}
+
+      {questions.length === 0 && checkboxOptions.length === 0 && (
+        <div className="bc-question-prompt">
+          {payload.prompt ?? payload.message ?? "The agent needs your input."}
+        </div>
+      )}
+
+      {payload.detailsMarkdown ? (
+        <details className="bc-details">
+          <summary>details</summary>
+          <div>{String(payload.detailsMarkdown).slice(0, 1400)}</div>
+        </details>
+      ) : null}
+
+      {error && <div className="bc-error">{error}</div>}
 
       <div className="bc-foot">
         <span className="bc-sub">{item.interaction.kind.replaceAll("_", " ")}</span>
         <span className="bc-actions">
           <button type="button" className="bc-btn bc-send" disabled={busy} onClick={() => void respond()}>
-            RESPOND
+            {acceptLabel}
           </button>
           <button type="button" className="bc-btn bc-reject" disabled={busy} onClick={() => void reject()}>
-            DECLINE
+            {rejectLabel}
           </button>
         </span>
       </div>

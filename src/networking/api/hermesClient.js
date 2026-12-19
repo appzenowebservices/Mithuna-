@@ -52,7 +52,16 @@ async function* sseFrames(body) {
  * Send a chat message to an agent's hermes runtime.
  * Streams reply deltas via onDelta(text-so-far); resolves to the full reply.
  */
-export async function sendHermesChat(agentId, message, { onDelta, companyId } = {}) {
+export async function sendHermesChat(agentId, message, { onDelta, companyId, soul } = {}) {
+  const soulBody = soul
+    ? {
+        agentName: soul.agentName ?? undefined,
+        soulEnabled: Boolean(soul.hasSoul),
+        ...(soul.hasSoul && soul.soulTemplate ? { soulTemplate: soul.soulTemplate } : {}),
+        ...(soul.hasSoul && soul.astrologyVectors ? { astrologyVectors: soul.astrologyVectors } : {}),
+      }
+    : { soulEnabled: false };
+
   const res = await fetch(`${HERMES_API_BASE}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -64,6 +73,7 @@ export async function sendHermesChat(agentId, message, { onDelta, companyId } = 
       // panel chat land in the same bank as heartbeat runs.
       agentId,
       ...(companyId ? { companyId } : {}),
+      ...soulBody,
     }),
   });
 

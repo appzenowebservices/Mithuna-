@@ -4,6 +4,16 @@ import { useMemo } from "react";
 import * as THREE from "three";
 
 let cachedTexture = null;
+const geometryCache = new Map();
+
+function getBlobGeometry(size) {
+  let geometry = geometryCache.get(size);
+  if (!geometry) {
+    geometry = new THREE.PlaneGeometry(size, size);
+    geometryCache.set(size, geometry);
+  }
+  return geometry;
+}
 
 function getBlobTexture() {
   if (cachedTexture) return cachedTexture;
@@ -26,8 +36,7 @@ function getBlobTexture() {
 export function BlobShadow({ shadowRef, materialRef, size = 1 }) {
   const texture = useMemo(() => getBlobTexture(), []);
   return (
-    <mesh ref={shadowRef} rotation-x={-Math.PI / 2} position={[0, 0.003, 0]} renderOrder={-1}>
-      <planeGeometry args={[size, size]} />
+    <mesh ref={shadowRef} rotation-x={-Math.PI / 2} position={[0, 0.003, 0]} renderOrder={-1} geometry={getBlobGeometry(size)}>
       <meshBasicMaterial
         ref={materialRef}
         map={texture}

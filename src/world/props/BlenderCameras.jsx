@@ -51,7 +51,7 @@ export function BlenderCameras() {
   const world = getActiveWorld();
   const glb = world?.glb;
   // Hooks must be unconditional; use a sentinel path when no world yet
-  const { scene } = useGLTF(glb ?? "/models/worlds/office.glb");
+  const { scene } = useGLTF(glb ?? "/models/worlds/office.glb?v=20261216b");
 
   useEffect(() => {
     if (!scene || !glb) return;
