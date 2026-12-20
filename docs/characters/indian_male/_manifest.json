@@ -1,0 +1,904 @@
+{
+  "asset_id": "CHR_indian_male",
+  "name": "Indian Male",
+  "version": "v006",
+  "previous_versions": [
+    "v001",
+    "v002",
+    "v003",
+    "v004",
+    "v005"
+  ],
+  "kind": "3d_character",
+  "folder": "02-art/characters/indian_male",
+  "created": "2026-12-18",
+  "updated": "2026-12-19",
+  "status": "v006 current — v005 body/rig/clips + MPFB facial-expression solution on Indian_Male_Body: 89 facial shape keys (52 ARKit face units, 22 Microsoft visemes, 15 Meta visemes), Face_Controls sliders/drivers, 7 Face_* actions, GLB morph targets + morph animations; Mixamo clip licence still to verify before shipping",
+  "primary_files": {
+    "blend": {
+      "file": "CHR_indian_male_character_v006.blend",
+      "bytes": 46555857,
+      "sha256": "e42c41cc8fba17cc59964661d5083fb6bc708688c97f133902a2a93d309cc033"
+    },
+    "glb": {
+      "file": "CHR_indian_male_character_v006.glb",
+      "format": "GLB 2.0",
+      "bytes": 47247604,
+      "generator": "Khronos glTF Blender I/O v5.2.39",
+      "meshes": 9,
+      "skins": 1,
+      "joints": 137,
+      "materials": 9,
+      "images": 14,
+      "animations": [
+        "Fast Run",
+        "Idle",
+        "Jump",
+        "Looking Around",
+        "Sit To Stand",
+        "Sitting",
+        "Stand To Sit",
+        "Talking",
+        "Walking",
+        "Face_Angry",
+        "Face_Blink",
+        "Face_Idle",
+        "Face_Sad",
+        "Face_Smile",
+        "Face_Surprise",
+        "Face_Talk"
+      ],
+      "morph_meshes": 1,
+      "morph_targets": 89,
+      "morph_target_names_order": [
+        "aa_02",
+        "aa_ah_ax_01",
+        "ao_03",
+        "aw_09",
+        "ay_11",
+        "d_t_n_19",
+        "er_05",
+        "ey_eh_uh_04",
+        "f_v_18",
+        "h_12",
+        "k_g_ng_20",
+        "l_14",
+        "ow_08",
+        "oy_10",
+        "p_b_m_21",
+        "r_13",
+        "sh_ch_jh_zh_16",
+        "sil_00",
+        "s_z_15",
+        "th_dh_17",
+        "w_uw_07",
+        "y_iy_ih_ix_06",
+        "viseme_aa",
+        "viseme_CH",
+        "viseme_DD",
+        "viseme_E",
+        "viseme_FF",
+        "viseme_I",
+        "viseme_kk",
+        "viseme_nn",
+        "viseme_O",
+        "viseme_PP",
+        "viseme_RR",
+        "viseme_sil",
+        "viseme_SS",
+        "viseme_TH",
+        "viseme_U",
+        "browDownLeft",
+        "browDownRight",
+        "browInnerUp",
+        "browOuterUpLeft",
+        "browOuterUpRight",
+        "cheekPuff",
+        "cheekSquintLeft",
+        "cheekSquintRight",
+        "eyeBlinkLeft",
+        "eyeBlinkRight",
+        "eyeLookDownLeft",
+        "eyeLookDownRight",
+        "eyeLookInLeft",
+        "eyeLookInRight",
+        "eyeLookOutLeft",
+        "eyeLookOutRight",
+        "eyeLookUpLeft",
+        "eyeLookUpRight",
+        "eyeSquintLeft",
+        "eyeSquintRight",
+        "eyeWideLeft",
+        "eyeWideRight",
+        "jawForward",
+        "jawLeft",
+        "jawOpen",
+        "jawRight",
+        "mouthClose",
+        "mouthDimpleLeft",
+        "mouthDimpleRight",
+        "mouthFrownLeft",
+        "mouthFrownRight",
+        "mouthFunnel",
+        "mouthLeft",
+        "mouthLowerDownLeft",
+        "mouthLowerDownRight",
+        "mouthPressLeft",
+        "mouthPressRight",
+        "mouthPucker",
+        "mouthRight",
+        "mouthRollLower",
+        "mouthRollUpper",
+        "mouthShrugLower",
+        "mouthShrugUpper",
+        "mouthSmileLeft",
+        "mouthSmileRight",
+        "mouthStretchLeft",
+        "mouthStretchRight",
+        "mouthUpperUpLeft",
+        "mouthUpperUpRight",
+        "noseSneerLeft",
+        "noseSneerRight",
+        "tongueOut"
+      ],
+      "animations_with_morph_weights": [
+        "Idle",
+        "Talking",
+        "Face_Angry",
+        "Face_Blink",
+        "Face_Idle",
+        "Face_Sad",
+        "Face_Smile",
+        "Face_Surprise",
+        "Face_Talk"
+      ],
+      "rig_plus_morph_animations": [
+        "Idle",
+        "Talking"
+      ],
+      "morph_only_animations": [
+        "Face_Angry",
+        "Face_Blink",
+        "Face_Idle",
+        "Face_Sad",
+        "Face_Smile",
+        "Face_Surprise",
+        "Face_Talk"
+      ],
+      "rig_only_animations": [
+        "Fast Run",
+        "Jump",
+        "Looking Around",
+        "Sit To Stand",
+        "Sitting",
+        "Stand To Sit",
+        "Walking"
+      ],
+      "morph_export_note": "The 4 constant MPFB target keys ($md-*, baked into the character face) are baked into the GLB base mesh; the 89 facial keys are exported as morph targets with default weight 0. Blender glTF never writes default shape-key weights, so baking the target keys keeps the GLB face identical to the .blend rest face (verified: max deviation 0.68 mm on 7,992 reference verts after import). Mithuna runtime export: three body MASK modifiers (Hide helpers, Delete.male_casualsuit05, Delete.shoes04) baked out (hidden helper/interior geometry removed; body 21,833 -> 8,660 vertices after splits), 4 constant $md-* keys baked into base mesh; rig, meshes, 89 morph targets, 16 animations and Idle/Talking/Face_* morph weights preserved from the original v006 GLB.",
+      "sha256": "31cd014a90885d7addd33fe964aa69ca9665d68cc0371212292ae1ae4db9372e"
+    }
+  },
+  "primary_files_note": "FBX clip exports are unchanged from v005 (rig-only, no facial keys); they apply to v006 as the 137-bone rig and all 9 clips are identical. Use the v006 .blend / .glb for facial animation.",
+  "character": {
+    "source": "MPFB 2.0.18 (MakeHuman Plugin For Blender) — universal young-male phenotype + graded Indian medium-brown skin",
+    "height_m_hair_top": 1.73,
+    "meshes": [
+      "Indian_Male_Body",
+      "Indian_Male_Eyes",
+      "Indian_Male_Eyebrows",
+      "Indian_Male_Eyelashes",
+      "Indian_Male_Hair",
+      "Indian_Male_Clothes",
+      "Indian_Male_Shoes",
+      "Indian_Male_Teeth",
+      "Indian_Male_Tongue"
+    ],
+    "collections": [
+      "Indian_Male_Character",
+      "Presentation_Portrait",
+      "Facial_Controls"
+    ],
+    "rig": {
+      "object": "Indian_Male_Rig",
+      "bones": 137,
+      "generator": "MPFB default_no_toes",
+      "rest_pose": "A-pose",
+      "fps": 30,
+      "facial_bones": "kept at rest during the 9 body/finger clips; facial expression is driven by shape keys on Indian_Male_Body (v006)"
+    },
+    "clothes_tailoring_v003": {
+      "mesh": "Indian_Male_Clothes (male_casualsuit05 — field jacket + inner shirt + jeans in one skinned mesh)",
+      "baked_into_rest_vertices": true,
+      "uvs_changed": false,
+      "weights_changed": false,
+      "jacket_torso": {
+        "x_slim_factor": 0.07,
+        "y_depth_factor": 0.155
+      },
+      "inner_shirt_body": {
+        "x_slim_factor": 0.065,
+        "y_depth_factor": 0.155
+      },
+      "collar_band": "untouched (separate neck-collar component)",
+      "chest_frontY_rest": {
+        "jacket_before": -0.1842,
+        "jacket_after": -0.1564,
+        "inner_shirt_before": -0.1603,
+        "inner_shirt_after": -0.1362
+      },
+      "vertices_adjusted": "1435 of 3195 clothes vertices"
+    },
+    "torso_retarget_v005": {
+      "affected_bones_delta": [
+        "spine05",
+        "spine04",
+        "spine03",
+        "spine02",
+        "spine01",
+        "neck01",
+        "neck02",
+        "neck03",
+        "head"
+      ],
+      "shoulder_girdle_absolute_plus_C": [
+        "clavicle.L",
+        "clavicle.R",
+        "shoulder01.L",
+        "shoulder01.R"
+      ],
+      "method": "Spine + neck/head: D = Q_source_pose @ Q_source_rest^-1 applied to target rest orientation; spine uses piecewise slerp of Hips/Spine/Spine1/Spine2 bend deltas by target spine height. Shoulder girdle (clavicle/shoulder01): absolute source orientation with constant rest-roll/twist correction C (same as limbs; reverted from v004 delta because delta made shoulders slope inward).",
+      "purpose": "Preserve MPFB's rest spine curvature/lean so the chest/ribcage no longer rotates forward into a chest-out posture during Idle/Talking/etc., while keeping shoulders open, level and broader (not leaning inward)."
+    },
+    "skin_shader": {
+      "material": "Indian_Male_Skin | Diffuse + Normal + Roughness + Blue-SSS + Pore Spec",
+      "node_frames": [
+        "1 · DIFFUSE",
+        "2 · NORMAL",
+        "3 · ROUGHNESS",
+        "4 · SPEC / OCCLUSION",
+        "5 · SUBSURFACE",
+        "6 · SHADER OUTPUT"
+      ],
+      "normal_strength": 0.15,
+      "roughness_range": [
+        0.52,
+        0.72
+      ],
+      "specular_ior_level_range": [
+        0.14,
+        0.36
+      ],
+      "sss_blue_ramp": {
+        "low_blue": 0.2,
+        "high_blue": 0.02,
+        "interpolation": "EASE"
+      },
+      "sss_radius": [
+        1,
+        0.5,
+        0.32
+      ],
+      "sss_scale": 0.006,
+      "coat_weight": 0,
+      "sheen_weight": 0.025
+    },
+    "softened": {
+      "eyebrows": "eyebrow004, alpha ×0.92, darker tone, no bump",
+      "eyelashes": "eyelashes01, alpha ×0.74",
+      "eyes": "brown eye, glossy cornea coat",
+      "hair": "short02, darkened black-brown, strand bump"
+    },
+    "facial_v006": {
+      "shape_keys_total": 94,
+      "original_keys_preserved": {
+        "Basis": 1,
+        "$md-$as-$ma-$yn": 0.326766,
+        "$md-$ca-$ma-$yn": 0.326766,
+        "$md-$af-$ma-$yn": 0.326766,
+        "$md-universal-$ma-$yn-$av$mu-$av$wg": 0.9902
+      },
+      "original_keys_note": "The 5 original MPFB keys (Basis + 4 $md-* target keys) are untouched and keep their values at all times; zeroing them destroys the face/eye fit. All facial drivers/actions only touch the 89 new keys.",
+      "new_facial_keys_total": 89,
+      "facial_keys": {
+        "arkit_52": [
+          "browDownLeft",
+          "browDownRight",
+          "browInnerUp",
+          "browOuterUpLeft",
+          "browOuterUpRight",
+          "cheekPuff",
+          "cheekSquintLeft",
+          "cheekSquintRight",
+          "eyeBlinkLeft",
+          "eyeBlinkRight",
+          "eyeLookDownLeft",
+          "eyeLookDownRight",
+          "eyeLookInLeft",
+          "eyeLookInRight",
+          "eyeLookOutLeft",
+          "eyeLookOutRight",
+          "eyeLookUpLeft",
+          "eyeLookUpRight",
+          "eyeSquintLeft",
+          "eyeSquintRight",
+          "eyeWideLeft",
+          "eyeWideRight",
+          "jawForward",
+          "jawLeft",
+          "jawOpen",
+          "jawRight",
+          "mouthClose",
+          "mouthDimpleLeft",
+          "mouthDimpleRight",
+          "mouthFrownLeft",
+          "mouthFrownRight",
+          "mouthFunnel",
+          "mouthLeft",
+          "mouthLowerDownLeft",
+          "mouthLowerDownRight",
+          "mouthPressLeft",
+          "mouthPressRight",
+          "mouthPucker",
+          "mouthRight",
+          "mouthRollLower",
+          "mouthRollUpper",
+          "mouthShrugLower",
+          "mouthShrugUpper",
+          "mouthSmileLeft",
+          "mouthSmileRight",
+          "mouthStretchLeft",
+          "mouthStretchRight",
+          "mouthUpperUpLeft",
+          "mouthUpperUpRight",
+          "noseSneerLeft",
+          "noseSneerRight",
+          "tongueOut"
+        ],
+        "microsoft_viseme_22": [
+          "aa_02",
+          "aa_ah_ax_01",
+          "ao_03",
+          "aw_09",
+          "ay_11",
+          "d_t_n_19",
+          "er_05",
+          "ey_eh_uh_04",
+          "f_v_18",
+          "h_12",
+          "k_g_ng_20",
+          "l_14",
+          "ow_08",
+          "oy_10",
+          "p_b_m_21",
+          "r_13",
+          "sh_ch_jh_zh_16",
+          "sil_00",
+          "s_z_15",
+          "th_dh_17",
+          "w_uw_07",
+          "y_iy_ih_ix_06"
+        ],
+        "meta_viseme_15": [
+          "viseme_aa",
+          "viseme_CH",
+          "viseme_DD",
+          "viseme_E",
+          "viseme_FF",
+          "viseme_I",
+          "viseme_kk",
+          "viseme_nn",
+          "viseme_O",
+          "viseme_PP",
+          "viseme_RR",
+          "viseme_sil",
+          "viseme_SS",
+          "viseme_TH",
+          "viseme_U"
+        ]
+      },
+      "mpfb_packs_installed": {
+        "method": "bpy.ops.mpfb.load_pack (installed into user_default MPFB data/packs + data/targets)",
+        "faceunits01": {
+          "targets": 52,
+          "keys": "ARKit face units: brow*, cheek*, eye*, jaw*, mouth*, noseSneer*, tongueOut"
+        },
+        "visemes01": {
+          "targets": "Microsoft-style viseme speech targets (aa_02 ... y_iy_ih_ix_06, sil_00)"
+        },
+        "visemes02": {
+          "targets": "Meta/Oculus-style visemes (viseme_aa ... viseme_U, viseme_sil)"
+        },
+        "load_operator": "bpy.ops.mpfb.load_face_shape_keys() with scene props MPFB_FAOP_visemes01 / visemes02 / faceunits01 = True"
+      },
+      "controls": {
+        "object": "Face_Controls",
+        "collection": "Facial_Controls",
+        "location": [
+          0,
+          -0.36,
+          1.565
+        ],
+        "hide_render": true,
+        "custom_properties_0_1": [
+          "Smile",
+          "Angry",
+          "Sad",
+          "Surprise",
+          "Blink",
+          "Jaw_Open",
+          "viseme_aa",
+          "viseme_CH",
+          "viseme_DD",
+          "viseme_E",
+          "viseme_FF",
+          "viseme_I",
+          "viseme_kk",
+          "viseme_nn",
+          "viseme_O",
+          "viseme_PP",
+          "viseme_RR",
+          "viseme_sil",
+          "viseme_SS",
+          "viseme_TH",
+          "viseme_U"
+        ],
+        "drivers": 45,
+        "driver_targets": "30 ARKit shape keys (macro expressions) + 15 Meta viseme shape keys (1:1)",
+        "macro_slider_note": "Composite sliders mix ARKit keys additively (e.g. Smile drives mouthSmile 0.82, dimple 0.25, cheekSquint 0.45, eyeSquint 0.25, mouthUpperUp 0.16; Surprise drives jawOpen, eyeWide, brows, funnel); set each macro slider to 0 before starting (Face_Idle keys Blink 0 and Smile 0.04-0.06)."
+      },
+      "face_actions": [
+        {
+          "action": "Face_Idle",
+          "glb_animation": "Face_Idle",
+          "frames": "1-251",
+          "glb_weights": true,
+          "loop": true,
+          "content": "auto-blink x3 (frames 36-48, 112-124, 226-238) + faint smile 0.04-0.06; loops in 8.37 s @30 fps; also baked into body Idle"
+        },
+        {
+          "action": "Face_Blink",
+          "glb_animation": "Face_Blink",
+          "frames": "1-24",
+          "glb_weights": true,
+          "loop": true,
+          "content": "single blink (peak frames 12-15), 0.80 s loop"
+        },
+        {
+          "action": "Face_Smile",
+          "glb_animation": "Face_Smile",
+          "frames": "1-48",
+          "glb_weights": true,
+          "loop": false,
+          "content": "smile hold 48f (1.6 s): mouthSmile 0.82, dimple 0.25, cheekSquint 0.45, eyeSquint 0.25, upper lip 0.16"
+        },
+        {
+          "action": "Face_Angry",
+          "glb_animation": "Face_Angry",
+          "frames": "1-48",
+          "glb_weights": true,
+          "loop": false,
+          "content": "anger hold 48f: browDown 0.85, browInnerUp 0.18, noseSneer 0.35, mouthPress 0.45, mouthFrown 0.25, jawForward 0.10, eyeSquint 0.20"
+        },
+        {
+          "action": "Face_Sad",
+          "glb_animation": "Face_Sad",
+          "frames": "1-48",
+          "glb_weights": true,
+          "loop": false,
+          "content": "sadness hold 48f: browInnerUp 0.85, browOuterUp 0.35, mouthFrown 0.65, mouthLowerDown 0.18, eyeSquint 0.15, jawOpen 0.04"
+        },
+        {
+          "action": "Face_Surprise",
+          "glb_animation": "Face_Surprise",
+          "frames": "1-48",
+          "glb_weights": true,
+          "loop": false,
+          "content": "surprise hold 48f: browInnerUp 0.75, browOuterUp 0.88, eyeWide 0.82, jawOpen 0.55, mouthFunnel 0.18, upper lip 0.18"
+        },
+        {
+          "action": "Face_Talk",
+          "glb_animation": "Face_Talk",
+          "frames": "1-48",
+          "glb_weights": true,
+          "loop": true,
+          "content": "viseme loop 48f (1.6 s): sil > PP 0.9 > aa 0.9 (+Jaw_Open 0.08) > O 0.85 > E 0.85 > aa 0.85 (+Jaw 0.06) > I 0.85 > U 0.85 > FF 0.85 > DD 0.85 > aa 0.8 (+Jaw 0.05) > sil; also repeated into body Talking"
+        }
+      ],
+      "usage": {
+        "sliders": "Select Face_Controls > Object Properties > Custom Properties. If its active action is set (default Face_Idle), switch the requested action to None first so the sliders are not overridden by keyframes.",
+        "actions": "Select Face_Controls > Dope Sheet > Action Editor > choose Face_Idle / Face_Blink / Face_Smile / Face_Angry / Face_Sad / Face_Surprise / Face_Talk. Body clips stay on Indian_Male_Rig (Idle active); both play together at 30 fps.",
+        "sync_recommendations": "Use Face_Idle with body Idle (251f loop) and Face_Talk with body Talking (loops 48f within 119f); Face_Blink/Face_Smile/Face_Angry/Face_Sad/Face_Surprise are 24-48f loops or holds (set extrapolation / hold last key as needed).",
+        "lip_sync": "Key the 15 viseme_* sliders (or copy Face_Talk) to audio timing; raise Jaw_Open for wider vowels. The iocgpoly Lip Sync 2.3.2 Blender extension was tried but its Windows build only supports Python 3.10/3.11 (incompatible with Blender 5.2's Python 3.13), so it was removed; no third-party lip-sync add-on is installed. Manual/Rhubarb-style viseme keying on Face_Controls is the supported path.",
+        "export": "GLB v006: 89 morph targets on Indian_Male_Body; 9 body animations (Idle + Talking include a morph weights channel); 7 morph-only Face_* animations. Default weights = 0 = neutral v005/v006 face (the 4 $md-* target keys are baked into the base mesh)."
+      },
+      "caveats": [
+        "The 4 $md-* target keys must never be zeroed/deleted in the .blend; they hold the face/eye fit.",
+        "Face shape-key deltas are authored for this MPFB face; avoid stacking extreme opposing expressions on top of each other.",
+        "GLB morph animation names Face_* + Idle/Talking weights channels are the only facial animation in the GLB; other 7 body clips carry rig channels only.",
+        "MPFB community face target packs (faceunits01, visemes01/02) come from the MPFB pack repository — verify their pack licence (normally MakeHuman community CC0-style) before shipping outside the slice."
+      ]
+    }
+  },
+  "blend_scene": {
+    "fps": 30,
+    "frame_range": "1-251",
+    "active_action": "Idle",
+    "active_frame": 1,
+    "nla_tracks": "9 rig tracks (all muted by default); Face_Controls has active action Face_Idle + 6 more stored actions",
+    "collections": [
+      "Indian_Male_Character",
+      "Presentation_Portrait",
+      "Facial_Controls"
+    ],
+    "packed_images": "15 / 15",
+    "texts": [
+      "README_Face_v006"
+    ],
+    "render_setup": "Cycles CPU, 64 samples + denoise, 1200x1500, AgX Medium High Contrast"
+  },
+  "animations": [
+    {
+      "clip": "Idle",
+      "action": "Idle",
+      "glb_animation": "Idle",
+      "nla_track": "Idle",
+      "fbx_export": "animations/CHR_indian_male_anim_idle_v005.fbx",
+      "fbx_bytes": 2881548,
+      "source_fbx": "03-animation/library/clips/Idle.fbx",
+      "source_bytes": 788464,
+      "frames": "1-251",
+      "duration_s": 8.333,
+      "type": "loop_in_place",
+      "root_motion": "in-place; subtle breathing/sway; upright torso (v005 retarget)",
+      "glb_morph_weights": true,
+      "facial_sync": {
+        "face_action": "Face_Idle",
+        "glb_weights": true,
+        "note": "auto-blink x3 + faint smile baked into Idle morph weights (251f, loops with the body)"
+      }
+    },
+    {
+      "clip": "Walking",
+      "action": "Walking",
+      "glb_animation": "Walking",
+      "nla_track": "Walking",
+      "fbx_export": "animations/CHR_indian_male_anim_walking_v005.fbx",
+      "fbx_bytes": 1191980,
+      "source_fbx": "03-animation/library/clips/Walking.fbx",
+      "source_bytes": 366208,
+      "frames": "1-32",
+      "duration_s": 1.033,
+      "type": "loop_in_place",
+      "root_motion": "in-place; hip oscillation, no horizontal travel",
+      "glb_morph_weights": false
+    },
+    {
+      "clip": "Fast Run",
+      "action": "Fast Run",
+      "glb_animation": "Fast Run",
+      "nla_track": "Fast Run",
+      "fbx_export": "animations/CHR_indian_male_anim_fast_run_v005.fbx",
+      "fbx_bytes": 1001964,
+      "source_fbx": "03-animation/library/clips/Fast Run.fbx",
+      "source_bytes": 305616,
+      "frames": "1-17",
+      "duration_s": 0.533,
+      "type": "loop_in_place",
+      "root_motion": "in-place; flight phases",
+      "glb_morph_weights": false
+    },
+    {
+      "clip": "Jump",
+      "action": "Jump",
+      "glb_animation": "Jump",
+      "nla_track": "Jump",
+      "fbx_export": "animations/CHR_indian_male_anim_jump_v005.fbx",
+      "fbx_bytes": 1553628,
+      "source_fbx": "03-animation/library/clips/Jump.fbx",
+      "source_bytes": 557264,
+      "frames": "1-79",
+      "duration_s": 2.6,
+      "type": "one_shot",
+      "root_motion": "in-place horizontal; vertical hips translation",
+      "glb_morph_weights": false
+    },
+    {
+      "clip": "Looking Around",
+      "action": "Looking Around",
+      "glb_animation": "Looking Around",
+      "nla_track": "Looking Around",
+      "fbx_export": "animations/CHR_indian_male_anim_looking_around_v005.fbx",
+      "fbx_bytes": 2461580,
+      "source_fbx": "03-animation/library/clips/Looking Around.fbx",
+      "source_bytes": 828464,
+      "frames": "1-191",
+      "duration_s": 6.333,
+      "type": "loop_in_place",
+      "root_motion": "in-place; turns in place",
+      "glb_morph_weights": false
+    },
+    {
+      "clip": "Talking",
+      "action": "Talking",
+      "glb_animation": "Talking",
+      "nla_track": "Talking",
+      "fbx_export": "animations/CHR_indian_male_anim_talking_v005.fbx",
+      "fbx_bytes": 1866812,
+      "source_fbx": "03-animation/library/clips/Talking.fbx",
+      "source_bytes": 687200,
+      "frames": "1-119",
+      "duration_s": 3.933,
+      "type": "loop_in_place",
+      "root_motion": "in-place; hand gestures",
+      "glb_morph_weights": true,
+      "facial_sync": {
+        "face_action": "Face_Talk",
+        "glb_weights": true,
+        "note": "48f viseme loop repeated over 119f; drives mouth during talk gestures (generic visemes, not audio-synced)"
+      }
+    },
+    {
+      "clip": "Sitting",
+      "action": "Sitting",
+      "glb_animation": "Sitting",
+      "nla_track": "Sitting",
+      "fbx_export": "animations/CHR_indian_male_anim_sitting_v005.fbx",
+      "fbx_bytes": 1159420,
+      "source_fbx": "03-animation/library/clips/Sitting.fbx",
+      "source_bytes": 356912,
+      "frames": "1-36",
+      "duration_s": 1.167,
+      "type": "loop_seated",
+      "root_motion": "hips offset +Y behind rest (seated in air, no chair mesh)",
+      "glb_morph_weights": false
+    },
+    {
+      "clip": "Stand To Sit",
+      "action": "Stand To Sit",
+      "glb_animation": "Stand To Sit",
+      "nla_track": "Stand To Sit",
+      "fbx_export": "animations/CHR_indian_male_anim_stand_to_sit_v005.fbx",
+      "fbx_bytes": 1444908,
+      "source_fbx": "03-animation/library/clips/Stand To Sit.fbx",
+      "source_bytes": 513264,
+      "frames": "1-68",
+      "duration_s": 2.233,
+      "type": "transition",
+      "root_motion": "root moves backward (+Y); not loop-matched to Sitting",
+      "glb_morph_weights": false
+    },
+    {
+      "clip": "Sit To Stand",
+      "action": "Sit To Stand",
+      "glb_animation": "Sit To Stand",
+      "nla_track": "Sit To Stand",
+      "fbx_export": "animations/CHR_indian_male_anim_sit_to_stand_v005.fbx",
+      "fbx_bytes": 1469884,
+      "source_fbx": "03-animation/library/clips/Sit To Stand.fbx",
+      "source_bytes": 519456,
+      "frames": "1-69",
+      "duration_s": 2.267,
+      "type": "transition",
+      "root_motion": "root moves forward (-Y); standalone take",
+      "glb_morph_weights": false
+    }
+  ],
+  "facial_animations": [
+    {
+      "action": "Face_Idle",
+      "glb_animation": "Face_Idle",
+      "frames": "1-251",
+      "glb_weights": true,
+      "loop": true,
+      "content": "auto-blink x3 (frames 36-48, 112-124, 226-238) + faint smile 0.04-0.06; loops in 8.37 s @30 fps; also baked into body Idle"
+    },
+    {
+      "action": "Face_Blink",
+      "glb_animation": "Face_Blink",
+      "frames": "1-24",
+      "glb_weights": true,
+      "loop": true,
+      "content": "single blink (peak frames 12-15), 0.80 s loop"
+    },
+    {
+      "action": "Face_Smile",
+      "glb_animation": "Face_Smile",
+      "frames": "1-48",
+      "glb_weights": true,
+      "loop": false,
+      "content": "smile hold 48f (1.6 s): mouthSmile 0.82, dimple 0.25, cheekSquint 0.45, eyeSquint 0.25, upper lip 0.16"
+    },
+    {
+      "action": "Face_Angry",
+      "glb_animation": "Face_Angry",
+      "frames": "1-48",
+      "glb_weights": true,
+      "loop": false,
+      "content": "anger hold 48f: browDown 0.85, browInnerUp 0.18, noseSneer 0.35, mouthPress 0.45, mouthFrown 0.25, jawForward 0.10, eyeSquint 0.20"
+    },
+    {
+      "action": "Face_Sad",
+      "glb_animation": "Face_Sad",
+      "frames": "1-48",
+      "glb_weights": true,
+      "loop": false,
+      "content": "sadness hold 48f: browInnerUp 0.85, browOuterUp 0.35, mouthFrown 0.65, mouthLowerDown 0.18, eyeSquint 0.15, jawOpen 0.04"
+    },
+    {
+      "action": "Face_Surprise",
+      "glb_animation": "Face_Surprise",
+      "frames": "1-48",
+      "glb_weights": true,
+      "loop": false,
+      "content": "surprise hold 48f: browInnerUp 0.75, browOuterUp 0.88, eyeWide 0.82, jawOpen 0.55, mouthFunnel 0.18, upper lip 0.18"
+    },
+    {
+      "action": "Face_Talk",
+      "glb_animation": "Face_Talk",
+      "frames": "1-48",
+      "glb_weights": true,
+      "loop": true,
+      "content": "viseme loop 48f (1.6 s): sil > PP 0.9 > aa 0.9 (+Jaw_Open 0.08) > O 0.85 > E 0.85 > aa 0.85 (+Jaw 0.06) > I 0.85 > U 0.85 > FF 0.85 > DD 0.85 > aa 0.8 (+Jaw 0.05) > sil; also repeated into body Talking"
+    }
+  ],
+  "retarget": {
+    "version": "v005 (unchanged in v006)",
+    "actions_changed_since_v003": false,
+    "source_rig": "Mixamo X-Bot skeleton (65 bones) from library clip FBX files",
+    "target_rig": "Indian_Male_Rig (MPFB default_no_toes, 137 bones, A-pose rest)",
+    "fps": 30,
+    "root_translation_scale": 0.891,
+    "method": "Limbs (arms, fingers, legs): world-space absolute orientation with constant per-bone rest-roll/twist correction C = Q_source_rest^-1 @ Q_target_rest @ S (S = minimal swing aligning rest directions). Torso (v005): source bend deltas D = Q_source_pose @ Q_source_rest^-1, piecewise slerp of Hips/Spine/Spine1/Spine2 deltas by target spine height, applied to target rest orientation. Neck/head (v005): D @ Q_target_rest. Clavicle/shoulder01: absolute source orientation + rest-roll/twist correction C (keeps shoulders open and level). Foot/toes: rest-relative delta mapping. Root/pelvis follows source Hips rotation plus 0.891× translation. Dense per-frame FK bake; facial/helper bones left at rest.",
+    "v002_fix": "Added per-bone roll/twist correction C + delta feet; removed constant rest-twist offset that ballooned sleeves and tore jacket collar in v001.",
+    "v003_fix": "Added jacket/shirt chest tailoring baked into Indian_Male_Clothes rest vertices (7% narrower jacket torso, 15.5% shallower jacket/shirt chest, 6.5% narrower inner shirt, collar band and outer sleeves untouched).",
+    "v004_fix": "Replaced raw absolute torso/neck world-orientation copy with source bend deltas applied to target rest orientations, fixing chest-out posture; also delta-mapped clavicle/shoulder01, which made shoulders lean inward.",
+    "v005_fix": "Keeps v004 spine/neck/head delta mapping (upright torso) and returns clavicle.L/R + shoulder01.L/R to absolute source orientation with rest-roll/twist correction C, restoring open, level, broader shoulders without inward collapse. Verified in side, 3/4 and full-body Idle/Talking/Walking/Jump/Run previews.",
+    "v006_note": "Body rig, 9 actions, NLA tracks and FBX clip exports are identical to v005. v006 only adds facial shape keys, the Facial_Controls collection / Face_Controls object, 7 Face_* actions, drivers and the README_Face_v006 text block; the GLB adds 89 morph targets and facial morph tracks.",
+    "root_motion": "Preserved in root bone (scaled from source Hips). Sitting/Stand To Sit/Sit To Stand carry authored seated offsets and transition travel; not loop-matched across clips.",
+    "known_caveats": [
+      "No IK/floor constraints after bake; minor (<1.5 cm) foot float/sink possible in seated/transition frames.",
+      "Mixamo clip licence not recorded in repo — verify before shipping outside the slice.",
+      "Mixamo X-Bot clips carry no facial animation; facial motion in v006 comes from the added shape-key morph tracks (Idle, Talking, Face_*) — not from Mixamo.",
+      "The v005/v006 hero portrait/full-body PNGs show the clean A-pose rest (same rest geometry/material as v003/v004); new v006 face sheet was rendered with the Face_Controls driver pipeline at rest pose."
+    ]
+  },
+  "textures": [
+    {
+      "file": "textures/indian_male_skin_diffuse.png",
+      "bytes": 3393380
+    },
+    {
+      "file": "textures/indian_male_skin_normal.png",
+      "bytes": 8476587
+    },
+    {
+      "file": "textures/indian_male_skin_roughness.png",
+      "bytes": 2118208
+    },
+    {
+      "file": "textures/indian_male_skin_spec_occlusion.png",
+      "bytes": 2323902
+    }
+  ],
+  "previews": [
+    {
+      "file": "previews/CHR_indian_male_face_sheet_v006.jpg",
+      "bytes": 298939
+    }
+  ],
+  "legacy_versions": {
+    "v001": {
+      "blend_bytes": 44665817,
+      "glb_bytes": 48120520,
+      "fbx_count": 9,
+      "note": "First pass — raw world-copy retarget; twisted shoulders/sleeves and torn jacket collar. Superseded."
+    },
+    "v002": {
+      "blend_bytes": 44706406,
+      "glb_bytes": 48120520,
+      "fbx_count": 9,
+      "note": "Twist-correct retarget with clean shoulders/collar, but padded field-jacket chest still looked puffed. Superseded."
+    },
+    "v003": {
+      "blend_bytes": 44702809,
+      "glb_bytes": 48120520,
+      "fbx_count": 9,
+      "note": "Added jacket/shirt chest tailoring; still had chest-out torso posture because spine used raw absolute orientations. Superseded."
+    },
+    "v004": {
+      "blend_bytes": 44670379,
+      "glb_bytes": 48120520,
+      "fbx_count": 9,
+      "note": "Torso delta mapping fixed chest-out posture, but delta-driven clavicle/shoulder01 made shoulders lean inward. Superseded by v005 shoulder-girdle fix."
+    },
+    "v005": {
+      "blend_bytes": 44688809,
+      "glb_bytes": 48120520,
+      "fbx_count": 9,
+      "note": "Final body retarget: upright torso (spine/neck/head delta) + open level shoulders (clavicle/shoulder01 absolute+C). Superseded by v006, which keeps v005 body/rig/clips untouched and adds the facial solution."
+    },
+    "legacy_previews": [
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_A_v005.jpg",
+        "bytes": 210146
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_B_v005.jpg",
+        "bytes": 165146
+      },
+      {
+        "file": "previews/CHR_indian_male_fullbody_v005.png",
+        "bytes": 1242672
+      },
+      {
+        "file": "previews/CHR_indian_male_portrait_v005.png",
+        "bytes": 1328831
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_A_v004.jpg",
+        "bytes": 208032
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_B_v004.jpg",
+        "bytes": 163671
+      },
+      {
+        "file": "previews/CHR_indian_male_fullbody_v004.png",
+        "bytes": 1242672
+      },
+      {
+        "file": "previews/CHR_indian_male_portrait_v004.png",
+        "bytes": 1328831
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_A_v003.jpg",
+        "bytes": 212732
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_B_v003.jpg",
+        "bytes": 167869
+      },
+      {
+        "file": "previews/CHR_indian_male_fullbody_v003.png",
+        "bytes": 1242672
+      },
+      {
+        "file": "previews/CHR_indian_male_portrait_v003.png",
+        "bytes": 1328831
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_A_v002.jpg",
+        "bytes": 212475
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_B_v002.jpg",
+        "bytes": 167843
+      },
+      {
+        "file": "previews/CHR_indian_male_fullbody_v002.png",
+        "bytes": 1692404
+      },
+      {
+        "file": "previews/CHR_indian_male_portrait_v002.png",
+        "bytes": 1801933
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_A_v001.jpg",
+        "bytes": 215500
+      },
+      {
+        "file": "previews/CHR_indian_male_anim_sheet_B_v001.jpg",
+        "bytes": 169844
+      },
+      {
+        "file": "previews/CHR_indian_male_fullbody_v001.png",
+        "bytes": 1692404
+      },
+      {
+        "file": "previews/CHR_indian_male_portrait_v001.png",
+        "bytes": 1801933
+      }
+    ]
+  },
+  "source_clip_licence_note": "Source clips copied from 03-animation/library/clips (see 03-animation/library/_SOURCES.md); Mixamo clip licence is not recorded in this repo yet — verify before shipping outside the slice. MakeHuman System Assets used for skin/eyes/hair/clothing are CC0. MPFB face target packs (faceunits01, visemes01/02) licence to verify before shipping."
+}
