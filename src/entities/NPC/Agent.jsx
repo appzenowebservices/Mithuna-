@@ -19,6 +19,7 @@ import { uiActionStore } from "../../ui/Panels/uiActionStore";
 import { useLiveStore } from "../../services/live/liveStore";
 import { startLiveCall } from "../../services/live/liveSession";
 import { getTeamDeskPosition } from "../../world/layout/poiLayout";
+import { isCharacterTalking, triggerCharacterTalk } from "../../shared/characterTalk";
 import { HariAgent } from "./HariAgent";
 
 const STATUS_COLOR = {
@@ -61,6 +62,7 @@ export function Agent({ node, showTag = true }) {
   const [waking, setWaking] = useState(false);
   const [talking, setTalking] = useState(false);
   const talkingRef = useRef(false);
+  const idleTalkAt = useRef(0);
 
   const status = node.status || "idle";
   const statusColor = STATUS_COLOR[status] || STATUS_COLOR.idle;
@@ -109,6 +111,7 @@ export function Agent({ node, showTag = true }) {
 
   useFrame((_, delta) => {
     const rt = runtimeRef.current;
+    const now = performance.now();
 
     // Chat focus: freeze the agent's autonomous flow (no walking/speaking)
     // while the user is talking to it, and point it at the player.
@@ -117,8 +120,10 @@ export function Agent({ node, showTag = true }) {
         rt.speechActive = false;
         stopForAgent(node.id);
         enterChatFocus(rt);
+        triggerCharacterTalk(node.id, 1300 + Math.random() * 600);
       } else {
         exitChatFocus(rt);
+        idleTalkAt.current = now + 3500 + Math.random() * 3000;
       }
     }
 
@@ -149,9 +154,30 @@ export function Agent({ node, showTag = true }) {
         ? false
         : rt.kind === "WAIT_BOARDROOM" || rt.kind === "GO_TO_BOARDROOM";
     }
-    if (talkingRef.current !== rt.speakRequested) {
-      talkingRef.current = rt.speakRequested;
-      setTalking(rt.speakRequested);
+    // Mouth talk: autonomous/live speaking plus visual triggers (chat turns,
+    // ambient office chatter). Pauses whenever the agent is walking/chatting.
+    const externalTalking = isCharacterTalking(node.id, now);
+    const busy =
+      isChatting ||
+      inCall ||
+      rt.speakRequested ||
+      rt.listenRequested ||
+      rt.fsm?.getState() === "walk";
+    if (busy || externalTalking) {
+      if (idleTalkAt.current === 0 || idleTalkAt.current < now) {
+        idleTalkAt.current = now + 3500 + Math.random() * 3500;
+      }
+    } else if (idleTalkAt.current === 0) {
+      idleTalkAt.current = now + 2600 + Math.random() * 4500;
+    } else if (now >= idleTalkAt.current) {
+      const duration = 1300 + Math.random() * 1400;
+      triggerCharacterTalk(node.id, duration);
+      idleTalkAt.current = now + duration + 7500 + Math.random() * 8000;
+    }
+    const visualTalking = rt.speakRequested || externalTalking;
+    if (talkingRef.current !== visualTalking) {
+      talkingRef.current = visualTalking;
+      setTalking(visualTalking);
     }
 
     // Voice: speak on entering a talk state, then periodically while the agent
@@ -184,7 +210,7 @@ export function Agent({ node, showTag = true }) {
 
   return (
     <group ref={group} position={initial}>
-      <HariAgent talking={talking} />
+      <HariAgent talking={talking} seed={node.id} />
 
       {/* Status ring */}
       <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>

@@ -3,11 +3,16 @@
 // are shared by every agent, and blink/viseme animation is frame-driven (no
 // per-agent timers or React state churn).
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { HARI } from "../../ar/assets/hari";
 import { BlobShadow } from "../../ar/character/BlobShadow";
+import {
+  createBlinkScheduler,
+  eyeStateForBlink,
+  hashSeed,
+} from "../../shared/facialLife";
 
 const AVATAR_HEIGHT = 1.6;
 const AVATAR_WIDTH =
@@ -96,8 +101,17 @@ const TALK_MOUTHS = HARI.talkMouths?.length
   ? HARI.talkMouths
   : ["ai", "e", "o", "smile", "rest"];
 
-export function HariAgent({ talking = false }) {
+export function HariAgent({ talking = false, seed = "hari" }) {
   const textures = useHariTextures();
+  const blinkScheduler = useMemo(
+    () =>
+      createBlinkScheduler({
+        seed: hashSeed(seed),
+        doubleChance: 0.55,
+        forceFirstDouble: true,
+      }),
+    [seed]
+  );
   const groupRef = useRef();
   const rotorRef = useRef();
   const shadowRef = useRef();
@@ -131,10 +145,8 @@ export function HariAgent({ talking = false }) {
 
     if (!textures) return;
 
-    // Blink: ~4 s cycle, 0.28 s animation, per-agent phase offset.
-    const blink = t % 4.2;
-    const eye =
-      blink < 0.08 ? "half" : blink < 0.16 ? "closed" : blink < 0.24 ? "half" : "open";
+    // Natural double-blink schedule (single or double, per-agent seed).
+    const eye = eyeStateForBlink(blinkScheduler.sample(performance.now()));
     if (eyeRef.current && lastState.current.eye !== eye) {
       const url = EYE_LAYER?.states?.[eye] ?? EYE_LAYER?.url;
       const texture = url ? textures.get(url) : null;

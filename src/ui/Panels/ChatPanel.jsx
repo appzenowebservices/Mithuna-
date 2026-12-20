@@ -16,6 +16,10 @@ import {
 } from "../../networking/agentChat";
 import { IconUndo, IconX } from "../icons";
 import { BoardChatPanel } from "./BoardChatPanel";
+import {
+  estimateSpeechMs,
+  triggerCharacterTalk,
+} from "../../shared/characterTalk";
 
 export function ChatPanel() {
   const { activeAgentId, activeAgentName, conversations } = useChatStore((s) => s);
@@ -32,6 +36,7 @@ export function ChatPanel() {
   const [loading, setLoading] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
   const listRef = useRef(null);
+  const replyTracker = useRef({ agentId: null, latestKey: null });
 
   const activeAgent = activeAgentId
     ? agents.find((agent) => agent.id === activeAgentId) ?? null
@@ -57,6 +62,23 @@ export function ChatPanel() {
         if (!alive) return;
         setMessages(list);
         setError("");
+
+        // When a new Paperclip reply lands, make the agent's mouth talk it out.
+        const latestAgent = [...list].reverse().find((m) => m.role === "agent");
+        const latestKey = latestAgent
+          ? `${latestAgent.id ?? latestAgent.createdAt ?? ""}:${latestAgent.text ?? ""}`
+          : null;
+        const tracker = replyTracker.current;
+        if (tracker.agentId !== activeAgent.id) {
+          tracker.agentId = activeAgent.id;
+          tracker.latestKey = latestKey;
+        } else if (latestKey && latestKey !== tracker.latestKey) {
+          tracker.latestKey = latestKey;
+          triggerCharacterTalk(
+            activeAgent.id,
+            estimateSpeechMs(latestAgent.text)
+          );
+        }
       } catch (err) {
         if (alive) setError(err.message || "Could not load the conversation.");
       } finally {
@@ -96,6 +118,10 @@ export function ChatPanel() {
     setSending(true);
     setStatus("");
     setError("");
+    triggerCharacterTalk(
+      "player",
+      estimateSpeechMs(text, { base: 650, perChar: 38, min: 1000, max: 4200 })
+    );
 
     try {
       const result = await sendChatMessage({

@@ -84,7 +84,7 @@ export function AvatarBillboard({
     };
   }, [avatar]);
 
-  // Blink: open → half → closed → half → open, every few seconds.
+  // Blink: natural single / double blinks (open → half → closed → half → open).
   useEffect(() => {
     let alive = true;
     const timers = [];
@@ -92,20 +92,45 @@ export function AvatarBillboard({
       const id = setTimeout(fn, ms);
       timers.push(id);
     };
-    const [min, max] = avatar.blink?.interval ?? [2800, 5600];
+    const [min, max] = avatar.blink?.interval ?? [2300, 5400];
+    const doubleChance = avatar.blink?.doubleChance ?? 0.55;
+    const half = avatar.blink?.half ?? 42;
+    const closed = avatar.blink?.closed ?? 70;
+    let first = true;
+
+    const runBlink = (done) => {
+      const step = (fn, ms) =>
+        later(() => {
+          if (alive) fn();
+        }, ms);
+      step(() => setEyeState("half"), 0);
+      step(() => setEyeState("closed"), half);
+      step(() => setEyeState("half"), half + closed);
+      step(() => setEyeState("open"), half * 2 + closed);
+      later(() => {
+        if (alive) done();
+      }, half * 2 + closed + 1);
+    };
+
     const schedule = () => {
       const wait = min + Math.random() * Math.max(0, max - min);
       later(() => {
         if (!alive) return;
-        const half = avatar.blink?.half ?? 45;
-        const closed = avatar.blink?.closed ?? 75;
-        setEyeState("half");
-        later(() => setEyeState("closed"), half);
-        later(() => setEyeState("half"), half + closed);
-        later(() => setEyeState("open"), half * 2 + closed);
-        schedule();
+        const double = first || Math.random() < doubleChance;
+        first = false;
+        runBlink(() => {
+          if (!double) {
+            schedule();
+            return;
+          }
+          later(() => {
+            if (!alive) return;
+            runBlink(() => schedule());
+          }, 105 + Math.random() * 55);
+        });
       }, wait);
     };
+
     schedule();
     return () => {
       alive = false;

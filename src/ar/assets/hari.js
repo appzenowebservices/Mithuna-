@@ -45,8 +45,9 @@ export const HARI = {
   // A readable, looping mouth cycle for the HUD's TALK state.
   talkMouths: ["ai", "e", "o", "u", "mbp", "fv", "l", "smile", "rest"],
   blink: {
-    interval: [2800, 5600],
-    half: 45,
-    closed: 75,
+    interval: [2300, 5400],
+    half: 42,
+    closed: 70,
+    doubleChance: 0.55,
   },
 };

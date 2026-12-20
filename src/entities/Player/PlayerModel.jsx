@@ -3,15 +3,27 @@
 // viseme morph targets). The GLB carries its own animations, so there is no
 // runtime retargeting here. NPCs keep the Hari 2D cutout.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF, useAnimations } from "@react-three/drei";
 import * as THREE from "three";
 
 import { playerState } from "./playerState";
+import {
+  createBlinkScheduler,
+  createMouthTalkAnimator,
+  hashSeed,
+  META_VISEMES,
+} from "../../shared/facialLife";
+import {
+  isCharacterTalking,
+  triggerCharacterTalk,
+} from "../../shared/characterTalk";
+import { liveStore } from "../../services/live/liveStore";
 
 const MODEL_PATH =
   "/models/characters/indian_male/CHR_indian_male_character_v006.glb";
+const PLAYER_TALK_ID = "player";
 
 // Clip names inside CHR_indian_male_character_v006.glb.
 const CLIPS = {
@@ -29,11 +41,39 @@ const CLIPS = {
 const FADE = 0.2;
 const LOOK_DELAY_MS = 12000;
 const LOOK_COOLDOWN_MS = 16000;
+const IDLE_CHATTER_DELAY_MS = 4200;
+const IDLE_CHATTER_MIN_MS = 7500;
+const IDLE_CHATTER_RANGE_MS = 8000;
+
+function isLiveUserSpeaking() {
+  const live = liveStore.getState();
+  return !!(live.active && live.phase === "listening");
+}
+
+function isPlayerSpeaking(now = performance.now()) {
+  return isCharacterTalking(PLAYER_TALK_ID, now) || isLiveUserSpeaking();
+}
 
 export function PlayerModel({ onRef }) {
   const group = useRef();
   const { scene, animations } = useGLTF(MODEL_PATH);
   const { actions, mixer } = useAnimations(animations, scene);
+
+  const blinkScheduler = useMemo(
+    () =>
+      createBlinkScheduler({
+        seed: hashSeed("player-indian-male"),
+        doubleChance: 0.55,
+        forceFirstDouble: true,
+      }),
+    []
+  );
+  const mouthAnimator = useMemo(
+    () => createMouthTalkAnimator({ seed: hashSeed("player-voice") }),
+    []
+  );
+  const bodyMeshRef = useRef(null);
+  const morphIndexRef = useRef(null);
 
   const current = useRef(null);
   const lockUntil = useRef(0);
@@ -43,12 +83,15 @@ export function PlayerModel({ onRef }) {
   const jumpArmed = useRef(true);
   const lookUntil = useRef(0);
   const nextLookAt = useRef(0);
+  const nextChatterAt = useRef(0);
 
   useEffect(() => {
     if (onRef) onRef(group.current);
   }, [onRef]);
 
   useEffect(() => {
+    bodyMeshRef.current = null;
+    morphIndexRef.current = null;
     scene.traverse((o) => {
       if (!o.isMesh) return;
       o.frustumCulled = false;
@@ -63,6 +106,28 @@ export function PlayerModel({ onRef }) {
           material.opacity = 1;
           material.needsUpdate = true;
         }
+      }
+
+      // The Indian male body carries the facial morph rig (baked Idle/Talking
+      // tracks include single blinks, which the face pass below overrides).
+      if (
+        !bodyMeshRef.current &&
+        o.morphTargetDictionary &&
+        o.morphTargetInfluences &&
+        o.morphTargetDictionary.eyeBlinkLeft !== undefined
+      ) {
+        const dict = o.morphTargetDictionary;
+        bodyMeshRef.current = o;
+        morphIndexRef.current = {
+          eyeBlinkLeft: dict.eyeBlinkLeft ?? -1,
+          eyeBlinkRight: dict.eyeBlinkRight ?? -1,
+          eyeSquintLeft: dict.eyeSquintLeft ?? -1,
+          eyeSquintRight: dict.eyeSquintRight ?? -1,
+          jawOpen: dict.jawOpen ?? -1,
+          visemes: META_VISEMES.map((name) => [name, dict[name] ?? -1]).filter(
+            ([, index]) => index >= 0
+          ),
+        };
       }
     });
   }, [scene]);
@@ -83,7 +148,10 @@ export function PlayerModel({ onRef }) {
     jumpUntil.current = 0;
     jumpArmed.current = true;
     lookUntil.current = 0;
-    nextLookAt.current = performance.now() + LOOK_DELAY_MS;
+    const now = performance.now();
+    nextLookAt.current = now + LOOK_DELAY_MS;
+    nextChatterAt.current =
+      now + IDLE_CHATTER_DELAY_MS + Math.random() * 2600;
     return () => {
       mixer.stopAllAction();
       current.current = null;
@@ -96,6 +164,7 @@ export function PlayerModel({ onRef }) {
     const now = performance.now();
     const state = playerState.animationState || "idle";
     const sitting = !!playerState.isSitting;
+    const speaking = isPlayerSpeaking(now);
 
     const play = (name, { once = false, fade = FADE, restart = false } = {}) => {
       const next = actions[name];
@@ -167,10 +236,12 @@ export function PlayerModel({ onRef }) {
 
     if (sitting) {
       lookUntil.current = 0;
+      nextChatterAt.current = Math.max(nextChatterAt.current, now + 3000);
       play(CLIPS.sit);
     } else if (isJumpState && jumpArmed.current) {
       jumpArmed.current = false;
       lookUntil.current = 0;
+      nextChatterAt.current = Math.max(nextChatterAt.current, now + 3000);
       const clip = play(CLIPS.jump, { once: true, fade: 0.12, restart: true });
       jumpUntil.current = now + (clip ? clip.getClip().duration * 1000 : 600);
       return;
@@ -179,33 +250,70 @@ export function PlayerModel({ onRef }) {
       // action until the state changes instead of restarting every frame.
     } else if (state === "run") {
       lookUntil.current = 0;
+      nextChatterAt.current = Math.max(nextChatterAt.current, now + 2800);
       play(CLIPS.run);
       syncSpeed(CLIPS.run, 4.0);
     } else if (state === "walk") {
       lookUntil.current = 0;
+      nextChatterAt.current = Math.max(nextChatterAt.current, now + 2800);
       play(CLIPS.walk);
       syncSpeed(CLIPS.walk, 1.35);
-    } else {
-      // Idle: play the occasional look-around without locking movement.
-      if (lookUntil.current) {
-        if (now >= lookUntil.current) {
-          lookUntil.current = 0;
-          nextLookAt.current = now + LOOK_COOLDOWN_MS;
-          play(CLIPS.idle);
-        }
-      } else if (now >= nextLookAt.current) {
-        const clip = play(CLIPS.lookAround, { once: true });
-        if (clip) {
-          const duration = clip.getClip().duration * 1000;
-          lookUntil.current = now + duration;
-          nextLookAt.current = now + duration + LOOK_COOLDOWN_MS;
-        } else {
-          nextLookAt.current = now + LOOK_COOLDOWN_MS;
-          play(CLIPS.idle);
-        }
-      } else {
+    } else if (speaking) {
+      // User chat / LIVE speech or a short idle chatter: talking gestures plus
+      // the procedural viseme mouth driven in the face pass below.
+      lookUntil.current = 0;
+      play(CLIPS.talk);
+      nextLookAt.current = Math.max(nextLookAt.current, now + 2800);
+      nextChatterAt.current = Math.max(nextChatterAt.current, now + 6500);
+    } else if (lookUntil.current) {
+      if (now >= lookUntil.current) {
+        lookUntil.current = 0;
+        nextLookAt.current = now + LOOK_COOLDOWN_MS;
         play(CLIPS.idle);
       }
+    } else if (now >= nextChatterAt.current) {
+      const duration = 1300 + Math.random() * 1500;
+      triggerCharacterTalk(PLAYER_TALK_ID, duration);
+      nextChatterAt.current =
+        now + duration + IDLE_CHATTER_MIN_MS + Math.random() * IDLE_CHATTER_RANGE_MS;
+      nextLookAt.current = Math.max(nextLookAt.current, now + duration + 2800);
+      play(CLIPS.talk);
+    } else if (now >= nextLookAt.current) {
+      const clip = play(CLIPS.lookAround, { once: true });
+      if (clip) {
+        const duration = clip.getClip().duration * 1000;
+        lookUntil.current = now + duration;
+        nextLookAt.current = now + duration + LOOK_COOLDOWN_MS;
+      } else {
+        nextLookAt.current = now + LOOK_COOLDOWN_MS;
+        play(CLIPS.idle);
+      }
+    } else {
+      play(CLIPS.idle);
+    }
+  });
+
+  // Face pass: runs after useAnimations' mixer.update and the body action pass,
+  // overriding the baked single-blink / viseme tracks with our double-blink and
+  // procedural speech mouth.
+  useFrame((_, delta) => {
+    const mesh = bodyMeshRef.current;
+    const idx = morphIndexRef.current;
+    if (!mesh || !idx || !mesh.morphTargetInfluences) return;
+
+    const influences = mesh.morphTargetInfluences;
+    const now = performance.now();
+    const blink = blinkScheduler.sample(now);
+    if (idx.eyeBlinkLeft >= 0) influences[idx.eyeBlinkLeft] = blink;
+    if (idx.eyeBlinkRight >= 0) influences[idx.eyeBlinkRight] = blink;
+    const squint = 0.02 + 0.065 * blink;
+    if (idx.eyeSquintLeft >= 0) influences[idx.eyeSquintLeft] = squint;
+    if (idx.eyeSquintRight >= 0) influences[idx.eyeSquintRight] = squint;
+
+    const mouth = mouthAnimator.update(delta * 1000, isPlayerSpeaking(now));
+    if (idx.jawOpen >= 0) influences[idx.jawOpen] = mouth.jawOpen;
+    for (const [name, index] of idx.visemes) {
+      influences[index] = mouth.weights[name];
     }
   });
 
